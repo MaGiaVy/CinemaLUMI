@@ -3,7 +3,7 @@
 
 \section{Kiến trúc chương trình}
 
-Hệ thống LumiCinema áp dụng kiến trúc phân tầng (Layered Architecture) trên nền Next.js 16 Full-stack App Router, chia thành ba tầng chính: tầng Giao diện (Presentation), tầng Nghiệp vụ \& API (Business \& Service Layer) và tầng Dữ liệu \& Tích hợp ngoài (Data \& Integration Layer).
+Hệ thống LumiCinema áp dụng kiến trúc phân tầng trên nền Next.js 16 Full-stack App Router, chia thành ba tầng chính: tầng Giao diện, tầng Nghiệp vụ \& API và tầng Dữ liệu \& Tích hợp ngoài.
 
 Chi tiết từng tầng và công nghệ tương ứng được tổng hợp trong \textbf{Bảng 3.1}.
 
@@ -26,30 +26,30 @@ Chi tiết từng tầng và công nghệ tương ứng được tổng hợp tr
 }
 
 
-\section{Thiết kế Cơ sở dữ liệu (ERD \& RDM)}
+\section{Thiết kế Cơ sở dữ liệu}
 
-Cơ sở dữ liệu hệ thống sử dụng PostgreSQL 16 quản lý qua Prisma ORM, bao gồm 12 bảng dữ liệu chuẩn hóa 3NF, 10 kiểu liệt kê (Enum) và 15 khóa ngoại vật lý.
+Cơ sở dữ liệu hệ thống sử dụng PostgreSQL 16 quản lý qua Prisma ORM, bao gồm 12 bảng dữ liệu chuẩn hóa 3NF, 10 kiểu liệt kê và 15 khóa ngoại vật lý.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_073.pdf}
-  \caption{Sơ đồ thực thể kết hợp (ERD) hệ thống LumiCinema}
+  \caption{Sơ đồ thực thể kết hợp hệ thống LumiCinema}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_074.png}
-  \caption{Mô hình dữ liệu quan hệ (RDM) hệ thống LumiCinema}
+  \caption{Mô hình dữ liệu quan hệ hệ thống LumiCinema}
 \end{figure}
 
 
-\subsection{Danh sách các kiểu liệt kê (Enum)}
+\subsection{Danh sách các kiểu liệt kê}
 
 {\footnotesize
 \renewcommand{\arraystretch}{1.25}
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{11.20cm}|}
-\caption{Tổng hợp 10 kiểu liệt kê (Enum) trong PostgreSQL/Prisma} \\
+\caption{Tổng hợp 10 kiểu liệt kê trong PostgreSQL/Prisma} \\
 \hline
 \rowcolor{headerblue} \textbf{Tên Enum} & \textbf{Các giá trị hợp lệ} \\ \hline
 \endfirsthead
@@ -187,7 +187,7 @@ number & Int & — & Số thứ tự ghế trong hàng (1 đến 10). \\ \hline
 code & String & @db.VarChar(10) & Mã ghế hiển thị (A1..E10), duy nhất trong cùng suất chiếu. \\ \hline
 type & SeatType & @default(STANDARD) & Loại ghế (Enum SeatType: STANDARD). \\ \hline
 status & SeatStatus & @default(EMPTY) & Trạng thái ghế (Enum SeatStatus: EMPTY, RESERVED, OCCUPIED). \\ \hline
-reservedUntil & DateTime? & @map("reserved\_\allowbreak{}until") & Mốc thời gian hết hạn giữ ghế tạm thời (TTL 10 phút). \\ \hline
+reservedUntil & DateTime? & @map("reserved\_\allowbreak{}until") & Mốc thời gian hết hạn giữ ghế tạm thời trong 10 phút. \\ \hline
 createdAt & DateTime & @default(now()) @map("created\_\allowbreak{}at") & Thời điểm khởi tạo ghế. \\ \hline
 updatedAt & DateTime & @updatedAt @map("updated\_\allowbreak{}at") & Thời điểm cập nhật trạng thái ghế. \\ \hline
 \end{longtable}
@@ -297,7 +297,7 @@ comboId & Int & @map("combo\_\allowbreak{}id") & Khóa ngoại (FK $\rightarrow$
 userId & Int? & @map("user\_\allowbreak{}id") & Khóa ngoại (FK $\rightarrow$ users.user\_\allowbreak{}id), khách hàng đang thực hiện giữ. \\ \hline
 quantity & Int & @default(1) & Số lượng combo được giữ tạm thời. \\ \hline
 status & String & @default("RESERVED") @db.VarChar(20) & Trạng thái phiếu giữ (RESERVED / CONFIRMED / RELEASED). \\ \hline
-reservedUntil & DateTime & @map("reserved\_\allowbreak{}until") & Mốc hết hạn giữ chỗ combo (10 phút). \\ \hline
+reservedUntil & DateTime & @map("reserved\_\allowbreak{}until") & Mốc hết hạn giữ chỗ combo 10 phút. \\ \hline
 createdAt & DateTime & @default(now()) @map("created\_\allowbreak{}at") & Thời điểm khởi tạo phiếu giữ. \\ \hline
 updatedAt & DateTime & @updatedAt @map("updated\_\allowbreak{}at") & Thời điểm cập nhật. \\ \hline
 \end{longtable}
@@ -321,9 +321,9 @@ updatedAt & DateTime & @updatedAt @map("updated\_\allowbreak{}at") & Thời đi�
 id & Int & @id @default(autoincrement()) @map("payment\_\allowbreak{}id") & Khóa chính (PK), mã hóa đơn thanh toán. \\ \hline
 userId & Int & @map("user\_\allowbreak{}id") & Khóa ngoại (FK $\rightarrow$ users.user\_\allowbreak{}id, NOT NULL, onDelete: Restrict), khách hàng thực hiện giao dịch. \\ \hline
 screeningId & Int? & @map("screening\_\allowbreak{}id") & Mã suất chiếu tạm lưu trước khi phát hành vé. \\ \hline
-seatIds & Json? & @map("seat\_\allowbreak{}ids") & Danh sách ID ghế tạm lưu (JSON). \\ \hline
+seatIds & Json? & @map("seat\_\allowbreak{}ids") & Danh sách ID ghế tạm lưu. \\ \hline
 couponCode & String? & @map("coupon\_\allowbreak{}code") @db.VarChar(50) & Mã voucher áp dụng cho hóa đơn (VARCHAR(50), tham chiếu logic tới coupons.code, tối đa 1 mã/đơn). \\ \hline
-ticketItems & Json? & @map("ticket\_\allowbreak{}items") & Chi tiết loại vé từng ghế tạm lưu (JSON). \\ \hline
+ticketItems & Json? & @map("ticket\_\allowbreak{}items") & Chi tiết loại vé từng ghế tạm lưu. \\ \hline
 amount & Decimal & @db.Decimal(10, 2) & Tổng số tiền thực tế cần thanh toán (VNĐ). \\ \hline
 paymentMethod & PaymentMethod? & @map("payment\_\allowbreak{}method") & Phương thức thanh toán (Enum PaymentMethod: ZaloPay, VNPay, Cash...). \\ \hline
 transactionCode & String? & @map("transaction\_\allowbreak{}code") @db.VarChar(100) & Mã giao dịch đối soát duy nhất với cổng thanh toán / hóa đơn. \\ \hline
@@ -418,16 +418,16 @@ updatedAt & DateTime & @updatedAt @map("updated\_\allowbreak{}at") & Thời đi�
 
 \subsubsection*{Lưu ý thiết kế quan hệ tham chiếu và phân tách các lớp ngoài CSDL nội bộ}
 
-Mười hai bảng vật lý trong PostgreSQL liên kết qua 15 khóa ngoại vật lý (PK $\rightarrow$ FK có ràng buộc ON DELETE) và 3 tham chiếu nghiệp vụ logic (coupons.code $\rightarrow$ payments.coupon\_\allowbreak{}code, screenings.screening\_\allowbreak{}id $\rightarrow$ payments.screening\_\allowbreak{}id, pricing.ticket\_\allowbreak{}type $\rightarrow$ tickets.ticket\_\allowbreak{}type). Hai cột JSON (payments.seat\_\allowbreak{}ids, payments.ticket\_\allowbreak{}items) dùng làm vùng đệm tạm (staging payload) khi giao dịch ở trạng thái Pending, trước khi IPN tách thành các bản ghi vé chuẩn 3NF trong bảng tickets.
+Mười hai bảng vật lý trong PostgreSQL liên kết qua 15 khóa ngoại vật lý (PK $\rightarrow$ FK có ràng buộc ON DELETE) và 3 tham chiếu nghiệp vụ logic (coupons.code $\rightarrow$ payments.coupon\_\allowbreak{}code, screenings.screening\_\allowbreak{}id $\rightarrow$ payments.screening\_\allowbreak{}id, pricing.ticket\_\allowbreak{}type $\rightarrow$ tickets.ticket\_\allowbreak{}type). Hai cột JSON (payments.seat\_\allowbreak{}ids, payments.ticket\_\allowbreak{}items) dùng làm vùng đệm tạm khi giao dịch ở trạng thái Pending, trước khi IPN tách thành các bản ghi vé chuẩn 3NF trong bảng tickets.
 
 Ngoài 12 bảng vật lý trên, Sơ đồ lớp (Mục 3.3) có thêm hai lớp ThirdPartyAccount (Lớp số 11) và AuditLog (Lớp số 17) để mô tả đủ luồng xử lý hướng đối tượng; hai lớp này không lưu thành bảng trong CSDL nội bộ vì hai lý do:
 
-\hangitem{\textbf{• Lớp ThirdPartyAccount (Mô hình ví đối tác bên thứ ba — In-Memory):} Đại diện cho tài khoản ví điện tử thuộc hệ thống đối tác thanh toán (ZaloPay Sandbox và VNPAY-QR Mock). Theo tiêu chuẩn bảo mật thanh toán PCI-DSS và nguyên lý phân tách trách nhiệm, rạp chiếu phim không lưu số dư tài khoản hay thông tin thẻ khách hàng trong CSDL nội bộ. Dữ liệu này được quản lý độc lập dưới dạng in-memory bởi tầng dịch vụ tích hợp ThirdPartyWalletService phục vụ kiểm tra số dư, trừ tiền và hoàn tiền giả lập.}
+\hangitem{\textbf{• Lớp ThirdPartyAccount:} Đại diện cho tài khoản ví điện tử thuộc hệ thống đối tác thanh toán (ZaloPay Sandbox và VNPAY-QR Mock). Theo tiêu chuẩn bảo mật thanh toán PCI-DSS và nguyên lý phân tách trách nhiệm, rạp chiếu phim không lưu số dư tài khoản hay thông tin thẻ khách hàng trong CSDL nội bộ. Dữ liệu này được quản lý độc lập dưới dạng in-memory bởi tầng dịch vụ tích hợp ThirdPartyWalletService phục vụ kiểm tra số dư, trừ tiền và hoàn tiền giả lập.}
 
-\hangitem{\textbf{• Lớp AuditLog (Đối tượng truyền tải dữ liệu \textless{}\textless{}DTO\textgreater{}\textgreater{}):} Là đối tượng truyền tải dữ liệu (DTO) thay vì bảng vật lý trong CSDL, dùng để đóng gói thông tin kiểm toán (mã nhân viên, lý do hủy, số tiền hoàn, thời gian xử lý) trả về trong HTTP JSON Response khi hủy vé sự cố. Lịch sử hủy vé thực tế được lưu trực tiếp trong bảng tickets (trường status, cancellation\_\allowbreak{}reason) và bảng payments.}
+\hangitem{\textbf{• Lớp AuditLog:} Là đối tượng truyền tải dữ liệu thay vì bảng vật lý trong CSDL, dùng để đóng gói thông tin kiểm toán (mã nhân viên, lý do hủy, số tiền hoàn, thời gian xử lý) trả về trong HTTP JSON Response khi hủy vé sự cố. Lịch sử hủy vé thực tế được lưu trực tiếp trong bảng tickets (trường status, cancellation\_\allowbreak{}reason) và bảng payments.}
 
 
-\section{Thiết kế lớp đối tượng (Class Diagram)}
+\section{Thiết kế lớp đối tượng}
 
 
 \subsection{Sơ đồ lớp tổng thể}
@@ -437,7 +437,7 @@ Sơ đồ lớp đối tượng thể hiện cấu trúc kế thừa nhóm ngư�
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_075.pdf}
-  \caption{Sơ đồ lớp đối tượng (Class Diagram) hệ thống LumiCinema}
+  \caption{Sơ đồ lớp đối tượng hệ thống LumiCinema}
 \end{figure}
 
 Để dễ quan sát thuộc tính, phương thức và quan hệ giữa các lớp, sơ đồ lớp tổng thể được tách thành 4 sơ đồ con theo từng cụm nghiệp vụ:
@@ -467,7 +467,7 @@ Sơ đồ lớp đối tượng thể hiện cấu trúc kế thừa nhóm ngư�
   \centering
   \includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{images/fig_079.pdf}
 
-  \smallskip{\centering\textbf{\textit{Hình 3.3d:}} \textit{Sơ đồ lớp chi tiết - Cụm Dịch vụ hạ tầng (Services)}\par}
+  \smallskip{\centering\textbf{\textit{Hình 3.3d:}} \textit{Sơ đồ lớp chi tiết - Cụm Dịch vụ hạ tầng}\par}
 \end{figure}
 
 
@@ -879,7 +879,7 @@ reservedUntil & DateTime \\ \hline
 
 \subsubsection*{14. Lớp OrderCombo}
 
-Thực thể Chi tiết đơn bắp nước thuộc một giao dịch Payment, theo dõi trạng thái đã giao (isDelivered).
+Thực thể Chi tiết đơn bắp nước thuộc một giao dịch Payment, theo dõi trạng thái đã giao.
 
 {\footnotesize
 \renewcommand{\arraystretch}{1.25}
@@ -908,7 +908,7 @@ deliveredAt & DateTime \\ \hline
 
 \subsubsection*{15. Lớp ComboReservation}
 
-Thực thể Giữ chỗ tồn kho Combo tạm thời (TTL 10 phút) chống bán vượt tồn kho khi nhiều người đặt cùng lúc.
+Thực thể Giữ chỗ tồn kho Combo tạm thời trong 10 phút chống bán vượt tồn kho khi nhiều người đặt cùng lúc.
 
 {\footnotesize
 \renewcommand{\arraystretch}{1.25}
@@ -1054,7 +1054,7 @@ paymentUrl & String \\ \hline
 
 Lớp dịch vụ quản lý ví ZaloPay/\allowbreak{}VNPay bên thứ 3: truy vấn số dư, nạp tiền, trừ tiền và hoàn tiền.
 
-\textit{Thuộc tính: Lớp dịch vụ không lưu trạng thái (Stateless Service).}
+\textit{Thuộc tính: Lớp dịch vụ không lưu trạng thái.}
 
 \noindent \textbf{Phương thức chính:}
 
@@ -1073,7 +1073,7 @@ Lớp dịch vụ quản lý ví ZaloPay/\allowbreak{}VNPay bên thứ 3: truy v
 
 Lớp dịch vụ gửi email qua Nodemailer SMTP (xác nhận vé, cấp voucher bồi hoàn, xác nhận hoàn tiền mặt).
 
-\textit{Thuộc tính: Lớp dịch vụ không lưu trạng thái (Stateless Service).}
+\textit{Thuộc tính: Lớp dịch vụ không lưu trạng thái.}
 
 \noindent \textbf{Phương thức chính:}
 
@@ -1109,7 +1109,7 @@ holdDurationMinutes & Int \\ \hline
 \hangitem{• reserveSeatsAtomic(screeningId: Int, seatIds: List\textless{}Int\textgreater{}): Boolean}
 
 
-\section{Thiết kế giao diện người dùng (UI)}
+\section{Thiết kế giao diện người dùng}
 
 Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viên quầy, Admin); mỗi màn hình đi kèm bảng Mô tả thành phần và bảng Biến cố xử lý:
 
@@ -1119,7 +1119,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_080.png}
-  \caption{Giao diện Trang chủ LumiCinema (/)}
+  \caption{Giao diện Trang chủ LumiCinema}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1169,7 +1169,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_081.png}
-  \caption{Giao diện Đăng nhập (/login)}
+  \caption{Giao diện Đăng nhập}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1185,8 +1185,8 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
 \endhead
 \textbf{1} & grpQuickDemo & ButtonGroup & Nút điền nhanh tài khoản phân quyền mẫu để kiểm thử & Admin / Staff / Customer & — & Tự điền Email \& Mật khẩu vào form \\ \hline
-\textbf{2} & txtEmail & Input (Email) & Ô nhập địa chỉ email đăng nhập & Chuỗi định dạng email & Rỗng & Bắt buộc nhập \\ \hline
-\textbf{3} & txtPassword & Input (Password) & Ô nhập mật khẩu tài khoản & Chuỗi ký tự (\textgreater{}= 6 ký tự) & Rỗng & Có nút bật/\allowbreak{}tắt ẩn hiện mật khẩu \\ \hline
+\textbf{2} & txtEmail & Input & Ô nhập địa chỉ email đăng nhập & Chuỗi định dạng email & Rỗng & Bắt buộc nhập \\ \hline
+\textbf{3} & txtPassword & Input & Ô nhập mật khẩu tài khoản & Chuỗi ký tự (\textgreater{}= 6 ký tự) & Rỗng & Có nút bật/\allowbreak{}tắt ẩn hiện mật khẩu \\ \hline
 \textbf{4} & btnDangNhap & Button & Xác nhận gửi thông tin đăng nhập & Click / Submit & — & Gọi NextAuth signIn(\allowbreak'credentials') \\ \hline
 \textbf{5} & lnkSignUp & Link & Chuyển sang trang Đăng ký tài khoản mới & Click & — & Điều hướng tới /signup \\ \hline
 \textbf{6} & lnkBackHome & Link & Quay lại Trang chủ & Click & — & Điều hướng tới / \\ \hline
@@ -1217,7 +1217,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_082.png}
-  \caption{Giao diện Đăng ký tài khoản (/signup)}
+  \caption{Giao diện Đăng ký tài khoản}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1232,11 +1232,11 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \hline
 \rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
 \endhead
-\textbf{1} & txtFullName & Input (Text) & Ô nhập họ và tên khách hàng & Chuỗi ký tự khác rỗng & Rỗng & Bắt buộc nhập \\ \hline
-\textbf{2} & txtEmail & Input (Email) & Ô nhập email đăng ký (duy nhất) & Chuỗi định dạng email & Rỗng & Kiểm tra trùng lặp trong DB \\ \hline
-\textbf{3} & txtPhone & Input (Tel) & Ô nhập số điện thoại liên hệ & Chuỗi số điện thoại VN & Rỗng & Tùy chọn / phục vụ tra cứu tại quầy \\ \hline
-\textbf{4} & txtPassword & Input (Password) & Ô nhập mật khẩu bảo vệ & Chuỗi \textgreater{}= 6 ký tự & Rỗng & Được băm bcrypt khi lưu \\ \hline
-\textbf{5} & txtConfirm & Input (Password) & Ô nhập lại mật khẩu để xác nhận & Khớp với txtPassword & Rỗng & Kiểm tra trùng khớp phía Client \\ \hline
+\textbf{1} & txtFullName & Input & Ô nhập họ và tên khách hàng & Chuỗi ký tự khác rỗng & Rỗng & Bắt buộc nhập \\ \hline
+\textbf{2} & txtEmail & Input & Ô nhập email đăng ký (duy nhất) & Chuỗi định dạng email & Rỗng & Kiểm tra trùng lặp trong DB \\ \hline
+\textbf{3} & txtPhone & Input & Ô nhập số điện thoại liên hệ & Chuỗi số điện thoại VN & Rỗng & Tùy chọn / phục vụ tra cứu tại quầy \\ \hline
+\textbf{4} & txtPassword & Input & Ô nhập mật khẩu bảo vệ & Chuỗi \textgreater{}= 6 ký tự & Rỗng & Được băm bcrypt khi lưu \\ \hline
+\textbf{5} & txtConfirm & Input & Ô nhập lại mật khẩu để xác nhận & Khớp với txtPassword & Rỗng & Kiểm tra trùng khớp phía Client \\ \hline
 \textbf{6} & chkAgreed & Checkbox & Xác nhận đồng ý Điều khoản \& Chính sách bảo mật & true / false & false & Phải tích chọn mới cho phép đăng ký \\ \hline
 \textbf{7} & btnSubmit & Button & Gửi yêu cầu tạo tài khoản mới & Click / Submit & — & Gọi POST /\allowbreak{}api/\allowbreak{}auth/\allowbreak{}signup \\ \hline
 \end{longtable}
@@ -1266,7 +1266,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_083.png}
-  \caption{Giao diện Chi tiết phim \& Lịch suất chiếu (/movies/[id])}
+  \caption{Giao diện Chi tiết phim \& Lịch suất chiếu}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1313,7 +1313,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_084.png}
-  \caption{Giao diện Chọn ghế phòng chiếu A1–E10 (/screenings/[id]/seats)}
+  \caption{Giao diện Chọn ghế phòng chiếu A1–E10}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1360,7 +1360,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_085.png}
-  \caption{Giao diện Chọn Combo bắp nước (/screenings/[id]/checkout/combo)}
+  \caption{Giao diện Chọn Combo bắp nước}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1402,12 +1402,12 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 }
 
 
-\subsection{Giao diện Thanh toán đơn đặt vé (Checkout)}
+\subsection{Giao diện Thanh toán đơn đặt vé}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_086.png}
-  \caption{Giao diện Thanh toán Checkout (/screenings/[id]/checkout)}
+  \caption{Giao diện Thanh toán Checkout}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1422,9 +1422,9 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \hline
 \rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
 \endhead
-\textbf{1} & txtCouponCode & Input (Text) & Ô nhập mã giảm giá / voucher bồi hoàn (VD: LUMI20, COMP50\_\allowbreak{}...) & Tối đa 50 ký tự, in hoa & Rỗng & Tối đa 1 mã/đơn \\ \hline
+\textbf{1} & txtCouponCode & Input & Ô nhập mã giảm giá / voucher bồi hoàn (VD: LUMI20, COMP50\_\allowbreak{}...) & Tối đa 50 ký tự, in hoa & Rỗng & Tối đa 1 mã/đơn \\ \hline
 \textbf{2} & btnApplyCoupon & Button & Nút "Áp dụng" kiểm tra và trừ tiền mã Voucher & Click & — & Gọi /\allowbreak{}api/\allowbreak{}coupons/\allowbreak{}validate \\ \hline
-\textbf{3} & radPaymentMethod & RadioGroup & Chọn cổng thanh toán trực tuyến & ZaloPay (Sandbox) / VNPAY-QR & zalopay & Đồng bộ đúng 2 cổng Gateway \\ \hline
+\textbf{3} & radPaymentMethod & RadioGroup & Chọn cổng thanh toán trực tuyến & ZaloPay / VNPAY-QR & zalopay & Đồng bộ đúng 2 cổng Gateway \\ \hline
 \textbf{4} & pnlOrderSummary & SummaryCard & Hiển thị phim, suất chiếu, ghế, combo, tiền giảm và tổng thanh toán & Chỉ đọc & — & Cố định bên phải \\ \hline
 \textbf{5} & btnConfirmPay & Button & Nút "Xác nhận thanh toán" khởi tạo giao dịch & Click & — & Gọi POST /\allowbreak{}api/\allowbreak{}payments/\allowbreak{}initiate \\ \hline
 \end{longtable}
@@ -1444,7 +1444,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \endhead
 \textbf{1} & Nhập mã Voucher và bấm "Áp dụng" & Hệ thống kiểm tra hạn, lượt dùng, đơn tối thiểu và cập nhật số tiền sau giảm. \\ \hline
 \textbf{2} & Chọn cổng ZaloPay hoặc VNPAY-QR & Hệ thống đánh dấu phương thức thanh toán tương ứng để định tuyến Gateway. \\ \hline
-\textbf{3} & Nhấn "Xác nhận thanh toán" & Hệ thống tạo bản ghi Payment (Pending) và chuyển hướng sang /\allowbreak{}payments/\allowbreak{}zalopay-mock hoặc /\allowbreak{}payments/\allowbreak{}vnpay-mock. \\ \hline
+\textbf{3} & Nhấn "Xác nhận thanh toán" & Hệ thống tạo bản ghi Payment và chuyển hướng sang /\allowbreak{}payments/\allowbreak{}zalopay-mock hoặc /\allowbreak{}payments/\allowbreak{}vnpay-mock. \\ \hline
 \end{longtable}
 }
 
@@ -1454,7 +1454,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_087.png}
-  \caption{Giao diện Cổng thanh toán nội bộ ZaloPay (/payments/zalopay-mock)}
+  \caption{Giao diện Cổng thanh toán nội bộ ZaloPay}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1493,7 +1493,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \endhead
 \textbf{1} & Chọn ví có số dư nhỏ hơn tổng thanh toán & Hệ thống cảnh báo "Không đủ tiền" kèm số tiền còn thiếu và gợi ý nút Nạp ngay. \\ \hline
 \textbf{2} & Nhấn "Nạp thêm tiền vào ví" & Hệ thống cộng tiền vào ví mô phỏng đối tác (ThirdPartyWalletService in-memory) và cho phép thanh toán. \\ \hline
-\textbf{3} & Nhấn "Xác nhận Thanh Toán" & Hệ thống trừ tiền ví, phát hành Ticket (Valid), chuyển ghế sang OCCUPIED, gửi email xác nhận và chuyển sang trang Thành công. \\ \hline
+\textbf{3} & Nhấn "Xác nhận Thanh Toán" & Hệ thống trừ tiền ví, phát hành Ticket, chuyển ghế sang OCCUPIED, gửi email xác nhận và chuyển sang trang Thành công. \\ \hline
 \end{longtable}
 }
 
@@ -1503,7 +1503,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_088.png}
-  \caption{Giao diện Cổng thanh toán nội bộ VNPAY-QR (/payments/vnpay-mock)}
+  \caption{Giao diện Cổng thanh toán nội bộ VNPAY-QR}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1545,12 +1545,12 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 }
 
 
-\subsection{Giao diện Vé của tôi (Quản lý vé khách hàng)}
+\subsection{Giao diện Vé của tôi}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_089.png}
-  \caption{Giao diện Quản lý Vé Của Tôi (/tickets)}
+  \caption{Giao diện Quản lý Vé Của Tôi}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1567,7 +1567,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \endhead
 \textbf{1} & pnlStats & BadgeGroup & Thống kê nhanh số lượng vé Tổng / Còn hạn / Đã dùng / Đã hủy & Chỉ đọc & — & Cập nhật theo user đăng nhập \\ \hline
 \textbf{2} & tabFilter & TabBar & Lọc danh sách vé theo trạng thái & Tất cả / Còn hiệu lực / Đã sử dụng / Đã hủy & Tất cả & — \\ \hline
-\textbf{3} & txtSearch & Input (Search) & Tìm kiếm vé theo tên phim, số ghế hoặc mã vé & Chuỗi bất kỳ & Rỗng & Lọc trực tiếp phía Client \\ \hline
+\textbf{3} & txtSearch & Input & Tìm kiếm vé theo tên phim, số ghế hoặc mã vé & Chuỗi bất kỳ & Rỗng & Lọc trực tiếp phía Client \\ \hline
 \textbf{4} & cardTicket & TicketCard & Hiển thị poster, mã vé (\#LMC-...), suất chiếu, phòng, ghế, giá và mã QR & Danh sách vé của user & — & Có nút Chi tiết \& QR \\ \hline
 \textbf{5} & btnCancelTicket & Button & Nút Hủy vé mở Modal xác nhận quy chế BR-03 & Hiển thị khi Valid \& \textgreater{}= 2h & — & Gọi POST /\allowbreak{}api/\allowbreak{}tickets/\{id\}/\allowbreak{}cancel \\ \hline
 \end{longtable}
@@ -1597,7 +1597,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_090.png}
-  \caption{Giao diện Bàn điều hành Quầy rạp (/staff)}
+  \caption{Giao diện Bàn điều hành Quầy rạp}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1614,7 +1614,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \endhead
 \textbf{1} & navStaffSidebar & Sidebar & Menu điều hướng quầy (Dashboard, Bán vé POS, Soát vé Laser, Kệ Giao Bắp Nước) & 4 phân hệ Staff & Dashboard & Chỉ hiển thị với STAFF/\allowbreak{}ADMIN \\ \hline
 \textbf{2} & kpiCards & StatCards (4 thẻ) & Hiển thị Tổng số vé đặt, Doanh thu vé, Số vé Hợp lệ/Đã soát, Số vé đã hủy & Chỉ đọc & — & Đồng bộ trực tiếp từ DB \\ \hline
-\textbf{3} & txtQuickLookup & Input (Search) & Ô tra cứu nhanh vé khách hàng theo SĐT, Email hoặc mã \#LMC-... & Chuỗi tìm kiếm & Rỗng & Có các từ khóa gợi ý bấm nhanh \\ \hline
+\textbf{3} & txtQuickLookup & Input & Ô tra cứu nhanh vé khách hàng theo SĐT, Email hoặc mã \#LMC-... & Chuỗi tìm kiếm & Rỗng & Có các từ khóa gợi ý bấm nhanh \\ \hline
 \textbf{4} & tblLatestTickets & Table & Bảng các vé mới đặt gần nhất kèm nút Chi Tiết \& Xử Lý & Danh sách vé & — & Mở modal soát vé / ép hủy 100\% \\ \hline
 \end{longtable}
 }
@@ -1638,12 +1638,12 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 }
 
 
-\subsection{Giao diện Bán vé và Combo tại quầy (POS)}
+\subsection{Giao diện Bán vé và Combo tại quầy}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_091.png}
-  \caption{Giao diện Bán vé \& Combo tại quầy POS (/staff/pos)}
+  \caption{Giao diện Bán vé \& Combo tại quầy POS}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1661,7 +1661,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \textbf{1} & lstMoviesPOS & Carousel & Danh sách phim đang chiếu để nhân viên chọn nhanh & Phim SHOWING & Phim đầu tiên & — \\ \hline
 \textbf{2} & gridScreeningsPOS & ButtonGrid & Khung giờ suất chiếu kèm phòng chiếu (Cinema 01–05) và giá vé & Suất chiếu mở bán & — & — \\ \hline
 \textbf{3} & gridSeatsPOS & SeatMap (50 ghế) & Sơ đồ 50 ghế khán phòng (A1–E10) hiển thị Trống / Đang chọn / Đã bán & EMPTY / SELECTED / OCCUPIED & — & Tối đa 8 ghế/giao dịch \\ \hline
-\textbf{4} & txtCustomerName / Phone & Input (Text) & Gắn thông tin tên và SĐT khách mua vé tại quầy (tùy chọn) & Chuỗi / SĐT & Rỗng & Hỗ trợ tra cứu lại vé sau này \\ \hline
+\textbf{4} & txtCustomerName / Phone & Input & Gắn thông tin tên và SĐT khách mua vé tại quầy (tùy chọn) & Chuỗi / SĐT & Rỗng & Hỗ trợ tra cứu lại vé sau này \\ \hline
 \textbf{5} & pnlPOSCheckout & SummaryBox & Chọn loại vé, Combo, Voucher, phương thức (Tiền mặt/\allowbreak{}Chuyển khoản) và xuất vé & Thu tiền \& In vé & 0 đ & Gọi POST /\allowbreak{}api/\allowbreak{}staff/\allowbreak{}pos/\allowbreak{}tickets \\ \hline
 \end{longtable}
 }
@@ -1680,7 +1680,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \endhead
 \textbf{1} & Chọn phim và suất chiếu tại quầy & Hệ thống tải sơ đồ trạng thái 50 ghế thực tế của suất chiếu đó. \\ \hline
 \textbf{2} & Chọn ghế, loại vé, combo và nhập mã voucher (nếu có) & Hệ thống tính chính xác tổng tiền cần thu tại quầy. \\ \hline
-\textbf{3} & Nhấn Xuất vé \& Thu tiền & Hệ thống tạo Payment (Success), Ticket (Valid), chuyển ghế sang OCCUPIED và trừ tồn kho combo. \\ \hline
+\textbf{3} & Nhấn Xuất vé \& Thu tiền & Hệ thống tạo Payment, Ticket, chuyển ghế sang OCCUPIED và trừ tồn kho combo. \\ \hline
 \end{longtable}
 }
 
@@ -1690,7 +1690,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_092.png}
-  \caption{Giao diện Soát vé điện tử Laser \& Xử lý sự cố (/staff — Trạm soát vé Laser)}
+  \caption{Giao diện Soát vé điện tử Laser \& Xử lý sự cố}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1708,7 +1708,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \textbf{1} & pnlLaserScanner & ScannerBox & Khung quét mã QR vé điện tử và ô nhập mã vé thủ công (\#LMC-...) & Chuỗi mã vé & Rỗng & Kiểm tra chữ ký \& trạng thái \\ \hline
 \textbf{2} & btnLookupTicket & Button & Nút "Tra Cứu" xác thực thông tin vé vừa quét/\allowbreak{}nhập & Click & — & Hiển thị kết quả bên phải \\ \hline
 \textbf{3} & pnlVerifyResult & StatusCard & Hiển thị chi tiết vé (Phim, Phòng, Suất, Ghế, Khách) và trạng thái HỢP LỆ / KHÔNG HỢP LỆ & Valid / Used / Cancelled & — & Khóa nút vào rạp nếu đã dùng/\allowbreak{}hủy \\ \hline
-\textbf{4} & lstIncidentTickets & ListTable & Danh sách vé tra cứu kèm nút Mã QR, Cho Vào Rạp, và Hủy \& Đền Bù (UC-17) & Tất cả / Hợp lệ / Đã dùng / Đã hủy & Tất cả & Mở Modal ép hủy 1 bước \\ \hline
+\textbf{4} & lstIncidentTickets & ListTable & Danh sách vé tra cứu kèm nút Mã QR, Cho Vào Rạp, và Hủy \& Đền Bù & Tất cả / Hợp lệ / Đã dùng / Đã hủy & Tất cả & Mở Modal ép hủy 1 bước \\ \hline
 \end{longtable}
 }
 
@@ -1726,17 +1726,17 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \endhead
 \textbf{1} & Quét mã QR hoặc nhập mã vé và bấm "Tra Cứu" & Hệ thống kiểm tra DB và trả trạng thái vé hợp lệ hay không hợp lệ. \\ \hline
 \textbf{2} & Nhấn "Cho Vào Rạp" trên vé Hợp lệ & Hệ thống cập nhật Ticket.status = Used để chống check-in hai lần. \\ \hline
-\textbf{3} & Nhấn "Hủy \& Đền Bù" (UC-17) & Mở Modal xử lý sự cố 1 bước cho phép hoàn 100\% tiền mặt hoặc cấp voucher 100\% kèm gửi email tự động. \\ \hline
+\textbf{3} & Nhấn "Hủy \& Đền Bù" & Mở Modal xử lý sự cố 1 bước cho phép hoàn 100\% tiền mặt hoặc cấp voucher 100\% kèm gửi email tự động. \\ \hline
 \end{longtable}
 }
 
 
-\subsection{Giao diện Kệ giao Bắp Nước (Concession Queue)}
+\subsection{Giao diện Kệ giao Bắp Nước}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_093.png}
-  \caption{Giao diện Kệ Giao Bắp Nước tại quầy (/staff/combos)}
+  \caption{Giao diện Kệ Giao Bắp Nước tại quầy}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1751,7 +1751,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \hline
 \rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
 \endhead
-\textbf{1} & txtSearchOrder & Input (Search) & Tìm kiếm đơn bắp nước theo SĐT, tên khách, mã giao dịch hoặc mã vé & Chuỗi tìm kiếm & Rỗng & — \\ \hline
+\textbf{1} & txtSearchOrder & Input & Tìm kiếm đơn bắp nước theo SĐT, tên khách, mã giao dịch hoặc mã vé & Chuỗi tìm kiếm & Rỗng & — \\ \hline
 \textbf{2} & tabDeliveryFilter & TabBar & Lọc theo tiến độ giao món & Chờ Giao / Đã Bàn Giao / Tất Cả & Chờ Giao & — \\ \hline
 \textbf{3} & lstOrderCards & CardGrid & Danh sách thẻ đơn bắp nước hiển thị thông tin khách, suất chiếu và từng món combo & OrderCombo chưa/đã giao & — & — \\ \hline
 \textbf{4} & btnDeliverItem / All & Button & Nút "Giao Món" hoặc "Xác Nhận Đã Giao Xong Toàn Đơn" & Click & — & Gọi /\allowbreak{}api/\allowbreak{}staff/\allowbreak{}combos/\allowbreak{}deliver \\ \hline
@@ -1781,7 +1781,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_094.png}
-  \caption{Giao diện Admin Dashboard tổng quan (/admin/dashboard)}
+  \caption{Giao diện Admin Dashboard tổng quan}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1817,7 +1817,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
 \endhead
 \textbf{1} & Nhấn "Làm Mới Dữ Liệu" & Hệ thống truy vấn lại API /\allowbreak{}api/\allowbreak{}admin/\allowbreak{}dashboard cập nhật số liệu mới nhất. \\ \hline
-\textbf{2} & Nhấn "Xuất Báo Cáo Doanh Thu (UC-25)" & Chuyển nhanh sang màn hình /\allowbreak{}admin/\allowbreak{}reports. \\ \hline
+\textbf{2} & Nhấn "Xuất Báo Cáo Doanh Thu" & Chuyển nhanh sang màn hình /\allowbreak{}admin/\allowbreak{}reports. \\ \hline
 \textbf{3} & Nhấn "Hủy Suất Chiếu Sự Cố" & Thực thi quy trình hủy khẩn cấp toàn bộ vé của suất chiếu bị sự cố và hoàn 100\%. \\ \hline
 \end{longtable}
 }
@@ -1828,7 +1828,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_095.png}
-  \caption{Giao diện Quản lý Danh mục Phim (/admin/movies)}
+  \caption{Giao diện Quản lý Danh mục Phim}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1844,7 +1844,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
 \endhead
 \textbf{1} & btnAddMovie & Button & Nút "+ Thêm Phim Mới" mở form tạo phim & Click & — & Điều hướng tới /\allowbreak{}admin/\allowbreak{}movies/\allowbreak{}add \\ \hline
-\textbf{2} & txtSearchMovie & Input (Search) & Tìm kiếm phim theo tên, thể loại hoặc đạo diễn & Chuỗi tìm kiếm & Rỗng & Lọc trực tiếp \\ \hline
+\textbf{2} & txtSearchMovie & Input & Tìm kiếm phim theo tên, thể loại hoặc đạo diễn & Chuỗi tìm kiếm & Rỗng & Lọc trực tiếp \\ \hline
 \textbf{3} & cboMovieStatus & Select & Lọc theo trạng thái công chiếu & Tất cả / SHOWING / UPCOMING / ENDED & Tất cả & — \\ \hline
 \textbf{4} & tblMovies & Table & Bảng danh sách phim gồm Poster, Thể loại, Thời lượng, Điểm sao, Trạng thái và Thao tác & Phim chưa xóa vĩnh viễn & — & — \\ \hline
 \textbf{5} & btnEdit / btnDelete & Button & Chỉnh sửa thông tin phim hoặc xóa mềm/\allowbreak{}ngừng chiếu phim & Click & — & Bảo toàn lịch sử vé đã bán \\ \hline
@@ -1875,7 +1875,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_096.png}
-  \caption{Giao diện Quản lý Suất chiếu \& Lịch chiếu (/admin/screenings)}
+  \caption{Giao diện Quản lý Suất chiếu \& Lịch chiếu}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1891,7 +1891,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
 \endhead
 \textbf{1} & btnAddScreening & Button & Nút "+ Thêm Suất Chiếu Mới" lập lịch chiếu và tự khởi tạo 50 ghế & Click & — & Điều hướng /\allowbreak{}admin/\allowbreak{}screenings/\allowbreak{}add \\ \hline
-\textbf{2} & txtSearch & Input (Search) & Tìm kiếm suất chiếu theo tên phim hoặc phòng chiếu & Chuỗi tìm kiếm & Rỗng & — \\ \hline
+\textbf{2} & txtSearch & Input & Tìm kiếm suất chiếu theo tên phim hoặc phòng chiếu & Chuỗi tìm kiếm & Rỗng & — \\ \hline
 \textbf{3} & cboDate / cboRoom & Select & Bộ lọc theo ngày chiếu và phòng chiếu (Cinema 01–05) & Danh sách ngày / 5 phòng & Tất cả & — \\ \hline
 \textbf{4} & tblScreenings & Table & Hiển thị Phim, Phòng, Giờ bắt đầu–kết thúc, Giá vé, Số ghế trống (/50), Trạng thái & Danh sách suất chiếu & — & Kiểm soát trùng giờ + 15p BR-08 \\ \hline
 \textbf{5} & btnDeleteScreening & Button & Hủy / xóa suất chiếu (kèm hoàn tiền nếu đã có vé) & Click & — & Gọi API /\allowbreak{}api/\allowbreak{}screenings/\{id\} \\ \hline
@@ -1911,7 +1911,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
 \endhead
 \textbf{1} & Lọc theo tên phim, ngày hoặc phòng chiếu & Bảng cập nhật danh sách suất chiếu khớp điều kiện. \\ \hline
-\textbf{2} & Thêm suất chiếu mới & Hệ thống kiểm tra xung đột giờ + 15 phút dọn phòng (BR-08) và tự tạo đủ 50 ghế A1–E10. \\ \hline
+\textbf{2} & Thêm suất chiếu mới & Hệ thống kiểm tra xung đột giờ + 15 phút dọn phòng và tự tạo đủ 50 ghế A1–E10. \\ \hline
 \textbf{3} & Nhấn "Xóa" suất chiếu & Nếu suất chiếu đã có vé hợp lệ, hệ thống tự động hủy vé, hoàn tiền 100\% và gửi email cho khách. \\ \hline
 \end{longtable}
 }
@@ -1922,7 +1922,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_097.png}
-  \caption{Giao diện Quản lý Combo Bắp Nước (/admin/combos)}
+  \caption{Giao diện Quản lý Combo Bắp Nước}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1938,7 +1938,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
 \endhead
 \textbf{1} & btnAddCombo & Button & Nút "+ Thêm Combo Mới" mở Modal tạo gói bắp nước & Click & — & — \\ \hline
-\textbf{2} & txtSearchCombo & Input (Search) & Tìm kiếm combo theo tên hoặc mô tả & Chuỗi tìm kiếm & Rỗng & — \\ \hline
+\textbf{2} & txtSearchCombo & Input & Tìm kiếm combo theo tên hoặc mô tả & Chuỗi tìm kiếm & Rỗng & — \\ \hline
 \textbf{3} & tabComboFilter & ButtonGroup & Lọc theo trạng thái (Tất cả / Đang bán / Hết hàng / Ngừng bán) & 4 trạng thái & Tất cả & — \\ \hline
 \textbf{4} & cardComboAdmin & CardGrid & Thẻ combo hiển thị ảnh thật (/\allowbreak{}combos/\allowbreak{}*.jpg), giá bán, tồn kho và nút chỉnh sửa nhanh tồn kho & Danh sách Combo & — & — \\ \hline
 \textbf{5} & btnToggle / Edit / Delete & Button & Tạm ẩn (ngừng bán), Sửa thông tin hoặc Xóa combo & Click & — & Gọi /\allowbreak{}api/\allowbreak{}combos/\{id\} \\ \hline
@@ -1969,7 +1969,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_098.png}
-  \caption{Giao diện Cấu hình Bảng Giá Vé (/admin/pricing)}
+  \caption{Giao diện Cấu hình Bảng Giá Vé}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -1984,7 +1984,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \hline
 \rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
 \endhead
-\textbf{1} & txtSimBasePrice & Input (Number) & Ô nhập giá vé cơ bản tham chiếu để xem trước giá tính theo \% & Số nguyên \textgreater{} 0 & 100000 & Chỉ dùng mô phỏng tính toán \\ \hline
+\textbf{1} & txtSimBasePrice & Input & Ô nhập giá vé cơ bản tham chiếu để xem trước giá tính theo \% & Số nguyên \textgreater{} 0 & 100000 & Chỉ dùng mô phỏng tính toán \\ \hline
 \textbf{2} & lstPricingRules & List & Danh sách loại vé chính thức (Vé Thường 100\%, Vé Trẻ em 50\%) & Bảng pricing & — & Áp dụng toàn bộ 5 phòng \\ \hline
 \textbf{3} & btnEditPricing & Button & Nút "Sửa" mở hộp thoại chỉnh sửa tỷ lệ \% và mô tả loại vé & Click & — & Gọi /\allowbreak{}api/\allowbreak{}pricing/\{type\} \\ \hline
 \textbf{4} & pnlPolicyInfo & InfoCard & Hiển thị quy chuẩn SRS về cơ cấu 50 ghế Standard và quy tắc T18 & Chỉ đọc & — & — \\ \hline
@@ -2014,7 +2014,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_099.png}
-  \caption{Giao diện Quản lý Mã Giảm Giá \& Voucher (/admin/vouchers)}
+  \caption{Giao diện Quản lý Mã Giảm Giá \& Voucher}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -2030,7 +2030,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
 \endhead
 \textbf{1} & btnCreateVoucher & Button & Nút "+ Tạo Voucher Mới" mở Modal phát hành mã khuyến mãi & Click & — & — \\ \hline
-\textbf{2} & txtSearchCode & Input (Search) & Tìm kiếm theo mã voucher hoặc tên phim áp dụng & Chuỗi tìm kiếm & Rỗng & — \\ \hline
+\textbf{2} & txtSearchCode & Input & Tìm kiếm theo mã voucher hoặc tên phim áp dụng & Chuỗi tìm kiếm & Rỗng & — \\ \hline
 \textbf{3} & tabVoucherState & ButtonGroup & Lọc theo trạng thái (Tất cả / Đang hoạt động / Đã hết hạn hoặc hết lượt) & 3 trạng thái & Tất cả & Hiển thị cả mã bồi hoàn COMP50\_\allowbreak{}/\allowbreak{}COMP100\_\allowbreak{} \\ \hline
 \textbf{4} & tblVouchers & Table & Bảng liệt kê Mã, Mức giảm (\% hoặc đ), Phạm vi phim, Lượt dùng, Hạn sử dụng, Trạng thái & Danh sách coupons & — & Có nút Xóa / Ngừng sử dụng \\ \hline
 \end{longtable}
@@ -2055,12 +2055,12 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 }
 
 
-\subsection{Giao diện Báo cáo Doanh thu Kế toán (BR-10)}
+\subsection{Giao diện Báo cáo Doanh thu Kế toán}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_100.png}
-  \caption{Giao diện Báo cáo Doanh thu Kế toán BR-10 (/admin/reports)}
+  \caption{Giao diện Báo cáo Doanh thu Kế toán BR-10}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -2075,11 +2075,11 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \hline
 \rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
 \endhead
-\textbf{1} & dtFrom / dtTo & Input (Date) & Chọn khoảng ngày bắt đầu và kết thúc cần thống kê & dd/\allowbreak{}mm/\allowbreak{}yyyy & Rỗng & Có nút chọn nhanh Hôm nay / 7 Ngày qua / Tháng này / Toàn thời gian \\ \hline
+\textbf{1} & dtFrom / dtTo & Input & Chọn khoảng ngày bắt đầu và kết thúc cần thống kê & dd/\allowbreak{}mm/\allowbreak{}yyyy & Rỗng & Có nút chọn nhanh Hôm nay / 7 Ngày qua / Tháng này / Toàn thời gian \\ \hline
 \textbf{2} & cboMovie / cboRoom & Select & Lọc báo cáo theo một bộ phim hoặc một phòng chiếu cụ thể & Tất cả / Chi tiết & Tất cả & Cinema 01–05 \\ \hline
 \textbf{3} & cboChannel & Select & Lọc báo cáo doanh thu theo kênh bán vé & Tất cả kênh / Online / Tại quầy POS & Tất cả kênh & Phân loại theo paymentMethod (ZaloPay/\allowbreak{}VNPay vs Cash/\allowbreak{}BankCard) \\ \hline
 \textbf{4} & btnApplyFilter & Button & Nút "Áp dụng bộ lọc" truy vấn số liệu đối soát & Click & — & Gọi /\allowbreak{}api/\allowbreak{}admin/\allowbreak{}reports/\allowbreak{}revenue \\ \hline
-\textbf{5} & kpiFinanceCards & StatCards (5 thẻ) & Doanh thu thực thu, Doanh thu gộp, Tiền đã hoàn lại (BR-04), Vé hợp lệ, Tỷ lệ lấp đầy & Chỉ đọc & — & Đối soát tách bạch tiền hoàn \\ \hline
+\textbf{5} & kpiFinanceCards & StatCards (5 thẻ) & Doanh thu thực thu, Doanh thu gộp, Tiền đã hoàn lại, Vé hợp lệ, Tỷ lệ lấp đầy & Chỉ đọc & — & Đối soát tách bạch tiền hoàn \\ \hline
 \textbf{6} & tblScreeningRev & Table & Bảng chi tiết từng suất chiếu (Số ghế bán, \% lấp đầy, Tiền hoàn, Doanh thu thực thu) & Danh sách suất chiếu & — & — \\ \hline
 \textbf{7} & btnExportCSV / PDF & Button & Xuất bảng đối soát doanh thu ra tệp CSV / PDF & Click & — & Tải tệp xuống máy Admin \\ \hline
 \end{longtable}
@@ -2108,7 +2108,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_101.png}
-  \caption{Giao diện Quản lý Đánh giá Khán giả (/admin/reviews)}
+  \caption{Giao diện Quản lý Đánh giá Khán giả}
 \end{figure}
 
 \noindent \textbf{Mô tả thành phần:}
@@ -2125,7 +2125,7 @@ Hệ thống gồm 22 màn hình chính cho 3 vai trò (Khách hàng, Nhân viê
 \endhead
 \textbf{1} & pnlRatingStats & StatsCard & Hiển thị điểm đánh giá trung bình toàn hệ thống và biểu đồ phân bố 1–5 sao & Thang 1.0–5.0 & — & — \\ \hline
 \textbf{2} & btnStarFilter & ButtonGroup & Lọc đánh giá theo số sao (Tất cả / 5 sao $\rightarrow$ 1 sao) \& sắp xếp (Mới nhất / Sao cao / Sao thấp) & 1–5 sao & Tất cả / Mới nhất & — \\ \hline
-\textbf{3} & txtSearchReview & Input (Search) & Tìm kiếm bình luận theo tên khách hàng, tên phim hoặc nội dung & Chuỗi tìm kiếm & Rỗng & — \\ \hline
+\textbf{3} & txtSearchReview & Input & Tìm kiếm bình luận theo tên khách hàng, tên phim hoặc nội dung & Chuỗi tìm kiếm & Rỗng & — \\ \hline
 \textbf{4} & tblReviews & Table & Bảng danh sách phản hồi (Khách hàng, Phim, Số sao, Nhận xét, Thời gian, Nút Xóa) & Danh sách reviews & — & Xóa bình luận vi phạm qua /\allowbreak{}api/\allowbreak{}reviews/\{id\} \\ \hline
 \end{longtable}
 }

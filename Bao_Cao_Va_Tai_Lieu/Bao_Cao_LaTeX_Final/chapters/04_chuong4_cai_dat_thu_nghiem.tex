@@ -16,13 +16,13 @@ Hệ thống LumiCinema được cài đặt theo ngăn xếp Full-stack và đ�
 \hline
 \rowcolor{headerblue} \textbf{Thành phần} & \textbf{Công nghệ / Phiên bản áp dụng} \\ \hline
 \endhead
-\textbf{Framework \& Ngôn ngữ} & Next.js 16.3.6 (App Router), React 19, TypeScript 5 \\ \hline
-\textbf{Giao diện (UI/\allowbreak{}UX)} & Tailwind CSS, thiết kế Dark Neon LumiCinema, biểu đồ doanh thu Streamgraph \\ \hline
+\textbf{Framework \& Ngôn ngữ} & Next.js 16.3.6, React 19, TypeScript 5 \\ \hline
+\textbf{Giao diện} & Tailwind CSS, thiết kế Dark Neon LumiCinema, biểu đồ doanh thu Streamgraph \\ \hline
 \textbf{Cơ sở dữ liệu \& ORM} & PostgreSQL 16, Prisma ORM 6.19.3 (12 bảng, 10 enum, 15 khóa ngoại vật lý) \\ \hline
 \textbf{Xác thực \& Bảo mật} & NextAuth.js (JWT Session 24h, HttpOnly Cookie), bcryptjs, phân quyền RBAC trên Edge Middleware \\ \hline
 \textbf{Cổng thanh toán} & ZaloPay Sandbox \& VNPay Gateway nội bộ (/\allowbreak{}payments/\allowbreak{}zalopay-mock, /\allowbreak{}payments/\allowbreak{}vnpay-mock) kèm API ví /\allowbreak{}api/\allowbreak{}payments/\allowbreak{}gateway-wallet hỗ trợ kiểm tra số dư, nạp tiền và hoàn tiền tự động \\ \hline
 \textbf{Thông báo Email} & Nodemailer SMTP gửi email xác nhận đặt vé (kèm QR), email cấp voucher bồi hoàn và email xác nhận hoàn 100\% tiền mặt \\ \hline
-\textbf{Triển khai (Deployment)} & Docker \& Docker Compose (3 container: lumicinema\_\allowbreak{}web, lumicinema\_\allowbreak{}db, lumicinema\_\allowbreak{}adminer) \\ \hline
+\textbf{Triển khai} & Docker \& Docker Compose (3 container: lumicinema\_\allowbreak{}web, lumicinema\_\allowbreak{}db, lumicinema\_\allowbreak{}adminer) \\ \hline
 \end{longtable}
 }
 
@@ -43,11 +43,11 @@ Hệ thống LumiCinema được cài đặt theo ngăn xếp Full-stack và đ�
 \rowcolor{headerblue} \textbf{Mã TC} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả thực tế ghi nhận} & \textbf{Đánh giá} \\ \hline
 \endhead
 \textbf{TC-01} & Đặt vé Online + Combo + Voucher + ZaloPay/\allowbreak{}VNPay & Giữ ghế đúng TTL 10 phút, trừ tồn kho combo, kiểm tra số dư ví Gateway (báo INSUFFICIENT\_\allowbreak{}BALANCE nếu thiếu, cho nạp thêm), thanh toán thành công và gửi email xác nhận vé. & Đạt \\ \hline
-\textbf{TC-02} & Chống đặt trùng ghế (Concurrency / Race Condition) & Khi nhiều phiên đồng thời chọn cùng 1 ghế, chỉ phiên đầu giữ ghế thành công; phiên thứ hai nhận lỗi xung đột và không thể đặt trùng. & Đạt \\ \hline
+\textbf{TC-02} & Chống đặt trùng ghế & Khi nhiều phiên đồng thời chọn cùng 1 ghế, chỉ phiên đầu giữ ghế thành công; phiên thứ hai nhận lỗi xung đột và không thể đặt trùng. & Đạt \\ \hline
 \textbf{TC-03} & Khách tự hủy vé ($\geq$ 2 giờ trước suất chiếu) & Kiểm tra điều kiện thời gian hợp lệ, chuyển trạng thái vé sang Cancelled, giải phóng ghế về EMPTY, cấp mã voucher COMP50\_\allowbreak{}... giảm 50\% (hạn 30 ngày) và gửi email. & Đạt \\ \hline
-\textbf{TC-04} & Nhân viên ép hủy vé sự cố rạp 1 bước (UC-17) & Cho phép chọn Hoàn 100\% tiền mặt tại quầy hoặc Cấp voucher 100\%; nhả ghế, ghi AuditLog nhân viên/\allowbreak{}lý do và gửi email thông báo tương ứng. & Đạt \\ \hline
+\textbf{TC-04} & Nhân viên ép hủy vé sự cố rạp 1 bước & Cho phép chọn Hoàn 100\% tiền mặt tại quầy hoặc Cấp voucher 100\%; nhả ghế, ghi AuditLog nhân viên/\allowbreak{}lý do và gửi email thông báo tương ứng. & Đạt \\ \hline
 \textbf{TC-05} & Bán vé POS, Soát vé Laser \& Giao Combo & Bán vé gắn SĐT khách hàng, quét/\allowbreak{}tra cứu mã vé chuyển trạng thái Used chống dùng lần 2, xác nhận giao từng món/\allowbreak{}toàn đơn trên Kệ giao bắp nước. & Đạt \\ \hline
-\textbf{TC-06} & Quản trị danh mục \& Báo cáo doanh thu (BR-10) & Thêm suất chiếu kiểm soát trùng giờ + 15 phút dọn phòng (BR-08) và tự khởi tạo 50 ghế; Dashboard hiển thị đủ poster \& xuất file CSV/\allowbreak{}PDF đối soát chính xác. & Đạt \\ \hline
+\textbf{TC-06} & Quản trị danh mục \& Báo cáo doanh thu & Thêm suất chiếu kiểm soát trùng giờ + 15 phút dọn phòng và tự khởi tạo 50 ghế; Dashboard hiển thị đủ poster \& xuất file CSV/\allowbreak{}PDF đối soát chính xác. & Đạt \\ \hline
 \end{longtable}
 }
 

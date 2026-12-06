@@ -18,7 +18,7 @@ Nhóm khảo sát và tổng hợp 15 câu hỏi nghiệp vụ về đặt vé, 
 \endhead
 \textbf{1} & Khách hàng  nhận combo bắp nước bằng cách nào ? & Đưa mã vé cho nhân viên xem đối chiếu rồi nhận bắp nước \\ \hline
 \textbf{2} & Đối với việc thống kê thì cần có những dạng thống kê thế nào & Thống kê theo ngày tháng năm, thống kê theo từng phim, thống kê theo từng phòng chiếu. \\ \hline
-\textbf{3} & Khách hàng có thể thanh toán qua những phương thức nào? & Kênh Online thanh toán qua cổng ZaloPay hoặc VNPay Gateway (có kiểm tra số dư ví, nạp tiền và mã QR). Kênh tại quầy (POS) hỗ trợ Tiền mặt hoặc Chuyển khoản. \\ \hline
+\textbf{3} & Khách hàng có thể thanh toán qua những phương thức nào? & Kênh Online thanh toán qua cổng ZaloPay hoặc VNPay Gateway (có kiểm tra số dư ví, nạp tiền và mã QR). Kênh tại quầy hỗ trợ Tiền mặt hoặc Chuyển khoản. \\ \hline
 \textbf{4} & Hệ thống có cho phép thay đổi hoặc hủy lịch chiếu khi có sự cố không? & Có. Admin có quyền cập nhật hoặc hủy suất chiếu sự cố ; hệ thống sẽ hoàn 100\% tiền mặt hoặc cấp voucher bồi hoàn 100\% và tự động gửi email thông báo cho các khách hàng bị ảnh hưởng. \\ \hline
 \textbf{5} & Nếu hai khách hàng cùng chọn và mua một ghế thì hệ thống xử lý như thế nào? & Hệ thống chỉ cho phép một khách hàng giữ ghế và thanh toán cho ghế đó. Khi một khách đã giữ ghế, khách khác sẽ không thể chọn ghế này trong thời gian giữ 10 phút; nếu hết thời gian mà chưa thanh toán, ghế sẽ tự động mở lại. \\ \hline
 \textbf{6} & Nếu khách hàng thanh toán nhưng giao dịch thất bại thì hệ thống xử lý như thế nào? & Hệ thống thông báo thanh toán thất bại và không xác nhận vé. Ghế sẽ được giữ trong thời gian quy định, sau đó được trả lại nếu khách không thanh toán thành công. \\ \hline
@@ -26,7 +26,7 @@ Nhóm khảo sát và tổng hợp 15 câu hỏi nghiệp vụ về đặt vé, 
 \textbf{8} & Làm thế nào để xử lý tình huống ghế bị trùng khi nhiều người đặt cùng lúc? & Để xử lý tình huống ghế bị trùng khi nhiều người đặt cùng lúc, hệ thống bán vé cần sử dụng cơ chế khóa và giao dịch trong cơ sở dữ liệu hoặc phân tán để đảm bảo chỉ một người giữ được ghế tại một thời điểm. \\ \hline
 \textbf{9} & Hệ thống có hỗ trợ cho việc kiểm tra vé điện tử tại cổng vào như thế nào? & Mỗi vé điện tử được gắn 1 mã duy nhất, tại cổng vào nhân viên kiểm tra mã trực tiếp trên hệ thống. \\ \hline
 \textbf{10} & Hệ thống có hỗ trợ mã voucher cho khách không & Có \\ \hline
-\textbf{11} & Khoảng thời gian nghỉ giữa hai suất chiếu cùng một phòng là bao lâu để nhân viên kịp dọn dẹp? & Chuẩn hóa cố định 15 phút dọn phòng (BR-08) giữa hai suất chiếu liên tiếp trong cùng một phòng chiếu. \\ \hline
+\textbf{11} & Khoảng thời gian nghỉ giữa hai suất chiếu cùng một phòng là bao lâu để nhân viên kịp dọn dẹp? & Chuẩn hóa cố định 15 phút dọn phòng giữa hai suất chiếu liên tiếp trong cùng một phòng chiếu. \\ \hline
 \textbf{12} & Hệ thống làm cách nào để thông báo cho khách hàng biết là hôm đó có sự cố về rạp hay không ? & Gửi thông báo qua mail \\ \hline
 \textbf{13} & Hệ thống có cần chặn tạo “ghế mồ côi”( không cho phép khách chọn ghế để lại 1 ghế trống đơn lẻ ở giữa hoặc sát mép tường) không? & Không, khách chọn sao cũng được. \\ \hline
 \textbf{14} & Khi khách hàng chọn ghế, thời gian giữ ghế tạm thời để chờ thanh toán là bao lâu? Hệ thống sẽ xử lý thế nào nếu hết thời gian giữ ghế mà chưa hoàn tất giao dịch? & Thời gian giữ ghế tạm thời để chờ thanh toán là 10 phút. Hệ thống sẽ tự động hủy giữ ghế (trả về trạng thái trống) nếu khách hàng chưa hoàn tất giao dịch. \\ \hline
@@ -35,10 +35,10 @@ Nhóm khảo sát và tổng hợp 15 câu hỏi nghiệp vụ về đặt vé, 
 }
 
 
-\section{Sơ đồ phân rã chức năng (BFD) và Kế hoạch thực hiện đồ án}
+\section{Sơ đồ phân rã chức năng và Kế hoạch thực hiện đồ án}
 
 
-\subsection{Mô hình phân rã chức năng (BFD)}
+\subsection{Mô hình phân rã chức năng}
 
 Hệ thống LumiCinema được phân rã thành 6 nhóm chức năng cấp 1 và các chức năng cấp 2 tương ứng trong \textbf{Bảng 2.2}, thể hiện bằng sơ đồ phân rã tại \textbf{Hình 2.1}.
 
@@ -46,15 +46,15 @@ Hệ thống LumiCinema được phân rã thành 6 nhóm chức năng cấp 1 v
 \renewcommand{\arraystretch}{1.25}
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.40cm}|>{\raggedright\arraybackslash}p{9.60cm}|}
-\caption{Bảng phân rã chức năng nghiệp vụ (BFD) hệ thống LumiCinema} \\
+\caption{Bảng phân rã chức năng nghiệp vụ hệ thống LumiCinema} \\
 \hline
 \rowcolor{headerblue} \textbf{Mã} & \textbf{Chức năng cấp 1} & \textbf{Chức năng cấp 2} \\ \hline
 \endfirsthead
 \hline
 \rowcolor{headerblue} \textbf{Mã} & \textbf{Chức năng cấp 1} & \textbf{Chức năng cấp 2} \\ \hline
 \endhead
-\textbf{1.0} & Quản lý tài khoản \& Xác thực & 1.1 Đăng ký tài khoản (Khách hàng); \newline 1.2 Đăng nhập \& phân quyền điều hướng; \newline 1.3 Đăng xuất. \\ \hline
-\textbf{2.0} & Quản lý bán vé & 2.1 Bán vé \& combo trực tuyến (Online); \newline 2.2 Bán vé tại quầy (POS); \newline 2.3 Bán combo độc lập tại quầy. \\ \hline
+\textbf{1.0} & Quản lý tài khoản \& Xác thực & 1.1 Đăng ký tài khoản; \newline 1.2 Đăng nhập \& phân quyền điều hướng; \newline 1.3 Đăng xuất. \\ \hline
+\textbf{2.0} & Quản lý bán vé & 2.1 Bán vé \& combo trực tuyến; \newline 2.2 Bán vé tại quầy; \newline 2.3 Bán combo độc lập tại quầy. \\ \hline
 \textbf{3.0} & Quản lý vận hành \& Dịch vụ & 3.1 Soát vé điện tử tại cổng vào; \newline 3.2 Giao nhận combo bắp nước online; \newline 3.3 Đánh giá phim (1–5 sao + bình luận). \\ \hline
 \textbf{4.0} & Quản lý hủy vé \& Bồi hoàn & 4.1 Hủy vé online (khách tự hủy nhận voucher 50\%); \newline 4.2 Hủy vé tại quầy; \newline 4.3 Xử lý sự cố suất chiếu; \newline 4.4 Cấp voucher bồi hoàn; \newline 4.5 Xử lý hoàn 100\% tiền mặt. \\ \hline
 \textbf{5.0} & Quản trị danh mục & 5.1 Quản lý phim; \newline 5.2 Quản lý suất chiếu (50 ghế \& 15p dọn phòng); \newline 5.3 Quản lý combo \& tồn kho; \newline 5.4 Quản lý voucher \& bảng giá vé. \\ \hline
@@ -79,19 +79,19 @@ Hệ thống LumiCinema được phân rã thành 6 nhóm chức năng cấp 1 v
 \begin{longtable}{|>{\raggedright\arraybackslash}p{4.70cm}|>{\raggedright\arraybackslash}p{1.15cm}|>{\raggedright\arraybackslash}p{1.15cm}|>{\raggedright\arraybackslash}p{1.05cm}|>{\raggedright\arraybackslash}p{0.98cm}|>{\raggedright\arraybackslash}p{0.98cm}|>{\raggedright\arraybackslash}p{1.04cm}|>{\raggedright\arraybackslash}p{0.98cm}|>{\raggedright\arraybackslash}p{0.98cm}|}
 \caption{Bảng phân công công việc và tiến độ thực hiện Nhóm 10} \\
 \hline
-\rowcolor{headerblue} \textbf{Đầu việc (Activities)} & \textbf{Thời điểm} & \textbf{Thời lượng} & \textbf{Tiến độ} & \textbf{Vỹ (\%)} & \textbf{Hưng (\%)} & \textbf{Thắng (\%)} & \textbf{Bảo (\%)} & \textbf{Việt (\%)} \\ \hline
+\rowcolor{headerblue} \textbf{Đầu việc} & \textbf{Thời điểm} & \textbf{Thời lượng} & \textbf{Tiến độ} & \textbf{Vỹ (\%)} & \textbf{Hưng (\%)} & \textbf{Thắng (\%)} & \textbf{Bảo (\%)} & \textbf{Việt (\%)} \\ \hline
 \endfirsthead
 \hline
-\rowcolor{headerblue} \textbf{Đầu việc (Activities)} & \textbf{Thời điểm} & \textbf{Thời lượng} & \textbf{Tiến độ} & \textbf{Vỹ (\%)} & \textbf{Hưng (\%)} & \textbf{Thắng (\%)} & \textbf{Bảo (\%)} & \textbf{Việt (\%)} \\ \hline
+\rowcolor{headerblue} \textbf{Đầu việc} & \textbf{Thời điểm} & \textbf{Thời lượng} & \textbf{Tiến độ} & \textbf{Vỹ (\%)} & \textbf{Hưng (\%)} & \textbf{Thắng (\%)} & \textbf{Bảo (\%)} & \textbf{Việt (\%)} \\ \hline
 \endhead
 \textbf{Khảo sát hiện trạng \& Lập bảng câu hỏi thu thập yêu cầu} & Tuần 1 & 1 tuần & 100\% & 20 & 20 & 20 & 20 & 20 \\ \hline
-\textbf{Lập tài liệu Đặc tả yêu cầu phần mềm (SRS) \& Mô hình BFD} & Tuần 2 & 1 tuần & 100\% & 20 & 20 & 20 & 20 & 20 \\ \hline
+\textbf{Lập tài liệu Đặc tả yêu cầu phần mềm \& Mô hình BFD} & Tuần 2 & 1 tuần & 100\% & 20 & 20 & 20 & 20 & 20 \\ \hline
 \textbf{Thiết kế Use Case tổng quát \& 09 Sơ đồ Use Case phân rã (tổng 10 sơ đồ) + Đặc tả} & Tuần 3 & 1 tuần & 100\% & 20 & 20 & 20 & 20 & 20 \\ \hline
 \textbf{Thiết kế 38 Sơ đồ Sequence \& 17 Lược đồ Activity + 6 Sơ đồ State} & Tuần 4 & 1 tuần & 100\% & 20 & 20 & 20 & 20 & 20 \\ \hline
-\textbf{Thiết kế Sơ đồ Lớp (22 lớp), ERD \& Mô hình dữ liệu quan hệ (RDM)} & Tuần 5 & 1 tuần & 100\% & 35 & 10 & 35 & 10 & 10 \\ \hline
+\textbf{Thiết kế Sơ đồ Lớp (22 lớp), ERD \& Mô hình dữ liệu quan hệ} & Tuần 5 & 1 tuần & 100\% & 35 & 10 & 35 & 10 & 10 \\ \hline
 \textbf{Xây dựng CSDL PostgreSQL/\allowbreak{}Prisma, Xác thực RBAC \& Đặt vé/Combo online} & Tuần 6–7 & 2 tuần & 100\% & 20 & 20 & 20 & 20 & 20 \\ \hline
 \textbf{Xây dựng Cổng thanh toán ZaloPay/\allowbreak{}VNPay, Quầy POS, Soát vé \& Hủy/\allowbreak{}Bồi hoàn} & Tuần 7–8 & 2 tuần & 100\% & 40 & 30 & 10 & 10 & 10 \\ \hline
-\textbf{Xây dựng Đánh giá phim, Admin Dashboard (Streamgraph) \& Báo cáo doanh thu} & Tuần 9 & 1 tuần & 100\% & 40 & 30 & 10 & 10 & 10 \\ \hline
+\textbf{Xây dựng Đánh giá phim, Admin Dashboard \& Báo cáo doanh thu} & Tuần 9 & 1 tuần & 100\% & 40 & 30 & 10 & 10 & 10 \\ \hline
 \textbf{Kiểm thử tích hợp, Đóng gói Docker, Đồng bộ 100\% tài liệu \& Hoàn thiện báo cáo} & Tuần 10 & 1 tuần & 100\% & 30 & 40 & 10 & 10 & 10 \\ \hline
 \end{longtable}
 }
@@ -125,7 +125,7 @@ Hệ thống gồm 01 sơ đồ Use Case tổng quát và 09 sơ đồ Use Case 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_005.pdf}
-  \caption{Sơ đồ Use Case - Bán Vé \& Soát Vé Tại Quầy (POS)}
+  \caption{Sơ đồ Use Case - Bán Vé \& Soát Vé Tại Quầy}
 \end{figure}
 
 \begin{figure}[H]
@@ -227,8 +227,8 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 
 
 \phantomsection
-\subsubsection*{Nhóm 2: Đặt vé \& Combo trực tuyến (Online Booking)}
-\addcontentsline{toc}{subsection}{\hspace{1.6em}Nhóm 2: Đặt vé \& Combo trực tuyến (Online Booking)}
+\subsubsection*{Nhóm 2: Đặt vé \& Combo trực tuyến}
+\addcontentsline{toc}{subsection}{\hspace{1.6em}Nhóm 2: Đặt vé \& Combo trực tuyến}
 
 
 \ucsection{UC-04: Xem danh sách phim và lịch suất chiếu}
@@ -248,7 +248,7 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 }
 
 
-\ucsection{UC-05: Chọn ghế \& Giữ chỗ tạm thời (10 phút)}
+\ucsection{UC-05: Chọn ghế \& Giữ chỗ tạm thời 10 phút}
 
 {\footnotesize
 \renewcommand{\arraystretch}{1.25}
@@ -257,8 +257,8 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 \hline
 \textbf{Tóm tắt:} Khách hàng chọn tối đa 8 ghế trên sơ đồ 50 ghế (A1–E10) của phòng chiếu; hệ thống khóa giữ ghế 10 phút chống đặt trùng. \\ \hline
 \textbf{Actor:} Khách hàng \\ \hline
-\textbf{Dòng sự kiện chính:} \newline 1. Hệ thống giải phóng các ghế đã hết hạn giữ chỗ (reservedUntil \textless{} NOW()) và hiển thị sơ đồ 50 ghế (A1–E10).\newline 2. Khách hàng nhấp chọn từ 1 đến tối đa 8 ghế đang ở trạng thái Trống (EMPTY).\newline 3. Khách hàng chọn loại vé cho từng ghế (Người lớn 100\% hoặc Trẻ em 50\%).\newline 4. Khách hàng nhấn "Tiếp tục".\newline 5. Hệ thống thực hiện giao dịch ACID (POST /\allowbreak{}api/\allowbreak{}seats/\allowbreak{}reserve) chuyển trạng thái các ghế sang RESERVED trong 10 phút và bắt đầu đồng hồ đếm ngược. \\ \hline
-\textbf{Dòng sự kiện phụ:} \newline 2.1 Khách hàng chọn vượt quá 8 ghế: hệ thống từ chối và hiển thị cảnh báo giới hạn tối đa 8 ghế/đơn.\newline 5.1 Ghế vừa bị người khác giữ/đặt trước đó vài giây (Race Condition): giao dịch rollback, trả lỗi xung đột và yêu cầu chọn lại ghế. \\ \hline
+\textbf{Dòng sự kiện chính:} \newline 1. Hệ thống giải phóng các ghế đã hết hạn giữ chỗ (reservedUntil \textless{} NOW()) và hiển thị sơ đồ 50 ghế (A1–E10).\newline 2. Khách hàng nhấp chọn từ 1 đến tối đa 8 ghế đang ở trạng thái Trống.\newline 3. Khách hàng chọn loại vé cho từng ghế (Người lớn 100\% hoặc Trẻ em 50\%).\newline 4. Khách hàng nhấn "Tiếp tục".\newline 5. Hệ thống thực hiện giao dịch ACID (POST /\allowbreak{}api/\allowbreak{}seats/\allowbreak{}reserve) chuyển trạng thái các ghế sang RESERVED trong 10 phút và bắt đầu đồng hồ đếm ngược. \\ \hline
+\textbf{Dòng sự kiện phụ:} \newline 2.1 Khách hàng chọn vượt quá 8 ghế: hệ thống từ chối và hiển thị cảnh báo giới hạn tối đa 8 ghế/đơn.\newline 5.1 Ghế vừa bị người khác giữ/đặt trước đó vài giây: giao dịch rollback, trả lỗi xung đột và yêu cầu chọn lại ghế. \\ \hline
 \textbf{Tiền điều kiện:} Khách hàng đã đăng nhập và suất chiếu đang mở bán. \\ \hline
 \textbf{Hậu điều kiện:} Các ghế đã chọn được khóa trạng thái RESERVED với thời hạn reservedUntil = NOW() + 10 phút. \\ \hline
 \end{longtable}
@@ -274,7 +274,7 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 \hline
 \textbf{Tóm tắt:} Áp dụng đơn giá vé theo đối tượng (Người lớn 100\%, Trẻ em 50\%) và tự động ràng buộc quy định độ tuổi phim T18. \\ \hline
 \textbf{Actor:} Khách hàng \\ \hline
-\textbf{Dòng sự kiện chính:} \newline 1. Tại màn hình chọn ghế / loại vé, hệ thống nạp cấu hình tỷ lệ giá vé từ bảng pricing.\newline 2. Khách hàng lựa chọn loại vé Thường (100\% giá suất chiếu) hoặc Trẻ em (50\% giá suất chiếu) cho từng ghế.\newline 3. Nếu phim được gắn nhãn phân loại độ tuổi T18 / C18, hệ thống tự động vô hiệu hóa lựa chọn vé Trẻ em (BR-02).\newline 4. Hệ thống tính toán lại tạm tính tiền vé theo thời gian thực. \\ \hline
+\textbf{Dòng sự kiện chính:} \newline 1. Tại màn hình chọn ghế / loại vé, hệ thống nạp cấu hình tỷ lệ giá vé từ bảng pricing.\newline 2. Khách hàng lựa chọn loại vé Thường (100\% giá suất chiếu) hoặc Trẻ em (50\% giá suất chiếu) cho từng ghế.\newline 3. Nếu phim được gắn nhãn phân loại độ tuổi T18 / C18, hệ thống tự động vô hiệu hóa lựa chọn vé Trẻ em.\newline 4. Hệ thống tính toán lại tạm tính tiền vé theo thời gian thực. \\ \hline
 \textbf{Dòng sự kiện phụ:} \newline 3.1 Phim nhãn C18/\allowbreak{}T18: chỉ cho phép chọn vé Thường (100\%). \\ \hline
 \textbf{Tiền điều kiện:} Khách hàng đang ở bước chọn ghế của một suất chiếu. \\ \hline
 \textbf{Hậu điều kiện:} Danh sách ticketItems (seatId, ticketType, price) được xác định cho đơn hàng. \\ \hline
@@ -291,7 +291,7 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 \hline
 \textbf{Tóm tắt:} Cho phép khách hàng chọn kèm các gói combo bắp nước hiện có và giữ tồn kho tạm thời trong 10 phút. \\ \hline
 \textbf{Actor:} Khách hàng \\ \hline
-\textbf{Dòng sự kiện chính:} \newline 1. Tại màn hình Chọn Combo (/\allowbreak{}screenings/\{id\}/\allowbreak{}checkout/\allowbreak{}combo), hệ thống hiển thị danh sách Combo đang hoạt động (ACTIVE) kèm giá và tồn kho khả dụng.\newline 2. Khách hàng dùng nút +/- để chọn số lượng cho từng gói Combo (hoặc chọn bỏ qua).\newline 3. Khách hàng nhấn "Tiếp tục sang thanh toán".\newline 4. Hệ thống gọi POST /\allowbreak{}api/\allowbreak{}combos/\allowbreak{}reserve kiểm tra tồn kho khả dụng (stock trừ phần đang được giữ chưa hết hạn) và tạo bản ghi ComboReservation hiệu lực 10 phút. \\ \hline
+\textbf{Dòng sự kiện chính:} \newline 1. Tại màn hình Chọn Combo (/\allowbreak{}screenings/\{id\}/\allowbreak{}checkout/\allowbreak{}combo), hệ thống hiển thị danh sách Combo đang hoạt động kèm giá và tồn kho khả dụng.\newline 2. Khách hàng dùng nút +/- để chọn số lượng cho từng gói Combo (hoặc chọn bỏ qua).\newline 3. Khách hàng nhấn "Tiếp tục sang thanh toán".\newline 4. Hệ thống gọi POST /\allowbreak{}api/\allowbreak{}combos/\allowbreak{}reserve kiểm tra tồn kho khả dụng (stock trừ phần đang được giữ chưa hết hạn) và tạo bản ghi ComboReservation hiệu lực 10 phút. \\ \hline
 \textbf{Dòng sự kiện phụ:} \newline 4.1 Số lượng đặt vượt quá tồn kho khả dụng: hệ thống báo lỗi "Combo không đủ tồn kho" và yêu cầu điều chỉnh. \\ \hline
 \textbf{Tiền điều kiện:} Khách hàng đã giữ ghế thành công trong thời hạn 10 phút. \\ \hline
 \textbf{Hậu điều kiện:} Bản ghi giữ combo tạm thời được tạo hoặc chuyển thẳng sang Checkout nếu khách không mua combo. \\ \hline
@@ -308,7 +308,7 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 \hline
 \textbf{Tóm tắt:} Kiểm tra tính hợp lệ của mã giảm giá / voucher bồi hoàn và khấu trừ số tiền tương ứng vào tổng hóa đơn. \\ \hline
 \textbf{Actor:} Khách hàng \\ \hline
-\textbf{Dòng sự kiện chính:} \newline 1. Tại trang Thanh toán (/\allowbreak{}screenings/\{id\}/\allowbreak{}checkout), khách hàng nhập mã Voucher (ví dụ LUMI20, COMP50\_\allowbreak{}...) và bấm "Áp dụng".\newline 2. Hệ thống gọi API xác thực mã qua bảng coupons: kiểm tra tồn tại, chưa hết hạn, chưa vượt quá số lượt tối đa (usedCount \textless{} maxUsage), đạt giá trị đơn tối thiểu và đúng phim áp dụng (nếu có).\newline 3. Hệ thống tính số tiền được giảm theo Phần trăm (Percentage) hoặc Số tiền cố định (FixedAmount), hiển thị tổng thanh toán mới. \\ \hline
+\textbf{Dòng sự kiện chính:} \newline 1. Tại trang Thanh toán (/\allowbreak{}screenings/\{id\}/\allowbreak{}checkout), khách hàng nhập mã Voucher (ví dụ LUMI20, COMP50\_\allowbreak{}...) và bấm "Áp dụng".\newline 2. Hệ thống gọi API xác thực mã qua bảng coupons: kiểm tra tồn tại, chưa hết hạn, chưa vượt quá số lượt tối đa (usedCount \textless{} maxUsage), đạt giá trị đơn tối thiểu và đúng phim áp dụng (nếu có).\newline 3. Hệ thống tính số tiền được giảm theo Phần trăm hoặc Số tiền cố định, hiển thị tổng thanh toán mới. \\ \hline
 \textbf{Dòng sự kiện phụ:} \newline 2.1 Mã không tồn tại, đã hết hạn hoặc đã hết lượt sử dụng: hệ thống báo lỗi chi tiết và không giảm giá.\newline 2.2 Mỗi đơn chỉ được áp dụng tối đa 1 mã voucher. \\ \hline
 \textbf{Tiền điều kiện:} Khách hàng đang ở màn hình Thanh toán Checkout với ít nhất 1 ghế đang giữ. \\ \hline
 \textbf{Hậu điều kiện:} Mã voucher hợp lệ được gắn vào đơn hàng chờ thanh toán. \\ \hline
@@ -364,8 +364,8 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 \hline
 \textbf{Tóm tắt:} Khách hàng tự hủy vé online trước giờ chiếu tối thiểu 2 tiếng để giải phóng ghế và nhận mã voucher giảm giá 50\% (hạn 30 ngày) qua email. \\ \hline
 \textbf{Actor:} Khách hàng \\ \hline
-\textbf{Dòng sự kiện chính:} \newline 1. Tại trang "Vé của tôi" (/tickets), khách hàng bấm nút "Hủy vé" trên vé ở trạng thái Hợp lệ (Valid).\newline 2. Hệ thống hiển thị Modal xác nhận điều kiện BR-03 (không hoàn tiền mặt, cấp Voucher 50\% có hạn 30 ngày).\newline 3. Khách hàng nhấn "Xác nhận hủy vé".\newline 4. Backend gọi POST /\allowbreak{}api/\allowbreak{}tickets/\{id\}/\allowbreak{}cancel kiểm tra quyền sở hữu, trạng thái Valid và (startTime - NOW()) \textgreater{}= 2 giờ.\newline 5. Trong transaction ACID: cập nhật Ticket.status = Cancelled, nhả ghế về EMPTY (reservedUntil = null), sinh mã Voucher COMP50\_\allowbreak{}... giảm 50\% hạn 30 ngày và gửi email thông báo mã Voucher. \\ \hline
-\textbf{Dòng sự kiện phụ:} \newline 4.1 Cách giờ chiếu dưới 2 tiếng hoặc vé đã sử dụng/\allowbreak{}hủy: hệ thống từ chối hủy và hiển thị lý do (BR-03). \\ \hline
+\textbf{Dòng sự kiện chính:} \newline 1. Tại trang "Vé của tôi" (/tickets), khách hàng bấm nút "Hủy vé" trên vé ở trạng thái Hợp lệ.\newline 2. Hệ thống hiển thị Modal xác nhận điều kiện BR-03 (không hoàn tiền mặt, cấp Voucher 50\% có hạn 30 ngày).\newline 3. Khách hàng nhấn "Xác nhận hủy vé".\newline 4. Backend gọi POST /\allowbreak{}api/\allowbreak{}tickets/\{id\}/\allowbreak{}cancel kiểm tra quyền sở hữu, trạng thái Valid và (startTime - NOW()) \textgreater{}= 2 giờ.\newline 5. Trong transaction ACID: cập nhật Ticket.status = Cancelled, nhả ghế về EMPTY (reservedUntil = null), sinh mã Voucher COMP50\_\allowbreak{}... giảm 50\% hạn 30 ngày và gửi email thông báo mã Voucher. \\ \hline
+\textbf{Dòng sự kiện phụ:} \newline 4.1 Cách giờ chiếu dưới 2 tiếng hoặc vé đã sử dụng/\allowbreak{}hủy: hệ thống từ chối hủy và hiển thị lý do. \\ \hline
 \textbf{Tiền điều kiện:} Vé ở trạng thái Valid và thời điểm hủy cách giờ chiếu ít nhất 2 tiếng. \\ \hline
 \textbf{Hậu điều kiện:} Vé chuyển sang Cancelled, ghế được trả về EMPTY và khách nhận mã voucher giảm 50\%. \\ \hline
 \end{longtable}
@@ -390,11 +390,11 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 
 
 \phantomsection
-\subsubsection*{Nhóm 4: Bán vé, Soát vé, Giao Combo \& Xử lý sự cố tại quầy (POS / Staff)}
-\addcontentsline{toc}{subsection}{\hspace{1.6em}Nhóm 4: Bán vé, Soát vé, Giao Combo \& Xử lý sự cố tại quầy (POS / Staff)}
+\subsubsection*{Nhóm 4: Bán vé, Soát vé, Giao Combo \& Xử lý sự cố tại quầy}
+\addcontentsline{toc}{subsection}{\hspace{1.6em}Nhóm 4: Bán vé, Soát vé, Giao Combo \& Xử lý sự cố tại quầy}
 
 
-\ucsection{UC-13: Bán vé và Combo trực tiếp tại quầy (POS)}
+\ucsection{UC-13: Bán vé và Combo trực tiếp tại quầy}
 
 {\footnotesize
 \renewcommand{\arraystretch}{1.25}
@@ -403,7 +403,7 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 \hline
 \textbf{Tóm tắt:} Nhân viên quầy bán vé và bắp nước trực tiếp cho khách vãng lai hoặc khách thành viên, hỗ trợ gắn SĐT/\allowbreak{}Email, áp dụng voucher và xuất vé ngay. \\ \hline
 \textbf{Actor:} Nhân viên quầy \\ \hline
-\textbf{Dòng sự kiện chính:} \newline 1. Nhân viên truy cập phân hệ Quầy rạp (/\allowbreak{}staff/\allowbreak{}pos).\newline 2. Nhân viên chọn phim, suất chiếu và chọn ghế trống trên sơ đồ 50 ghế (tối đa 8 ghế/giao dịch).\newline 3. Nhân viên chọn loại vé (Thường 100\% / Trẻ em 50\%), chọn thêm Combo bắp nước nếu khách mua kèm và nhập mã Voucher (nếu có).\newline 4. Nhân viên có thể nhập Tên / SĐT / Email khách hàng để gắn đơn vé vào tài khoản khách.\newline 5. Nhân viên chọn hình thức thu tiền (Tiền mặt hoặc Chuyển khoản) và bấm "Xuất vé \& Thu tiền".\newline 6. Hệ thống tạo Payment (Success), tạo Ticket (Valid), chuyển ghế sang OCCUPIED, trừ tồn kho Combo và hiển thị mã vé QR. \\ \hline
+\textbf{Dòng sự kiện chính:} \newline 1. Nhân viên truy cập phân hệ Quầy rạp (/\allowbreak{}staff/\allowbreak{}pos).\newline 2. Nhân viên chọn phim, suất chiếu và chọn ghế trống trên sơ đồ 50 ghế (tối đa 8 ghế/giao dịch).\newline 3. Nhân viên chọn loại vé (Thường 100\% / Trẻ em 50\%), chọn thêm Combo bắp nước nếu khách mua kèm và nhập mã Voucher (nếu có).\newline 4. Nhân viên có thể nhập Tên / SĐT / Email khách hàng để gắn đơn vé vào tài khoản khách.\newline 5. Nhân viên chọn hình thức thu tiền (Tiền mặt hoặc Chuyển khoản) và bấm "Xuất vé \& Thu tiền".\newline 6. Hệ thống tạo Payment, tạo Ticket, chuyển ghế sang OCCUPIED, trừ tồn kho Combo và hiển thị mã vé QR. \\ \hline
 \textbf{Dòng sự kiện phụ:} 2.1 Ghế vừa được khách online giữ chỗ hoặc đặt trước: hệ thống báo ghế không khả dụng và yêu cầu chọn ghế khác. \\ \hline
 \textbf{Tiền điều kiện:} Nhân viên đã đăng nhập với quyền STAFF hoặc ADMIN. \\ \hline
 \textbf{Hậu điều kiện:} Vé POS được phát hành ngay lập tức ở trạng thái Valid và doanh thu được ghi nhận. \\ \hline
@@ -411,7 +411,7 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 }
 
 
-\ucsection{UC-14: Soát vé điện tử vào rạp (Check-in Laser)}
+\ucsection{UC-14: Soát vé điện tử vào rạp}
 
 {\footnotesize
 \renewcommand{\arraystretch}{1.25}
@@ -421,7 +421,7 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 \textbf{Tóm tắt:} Nhân viên quầy kiểm tra tính hợp lệ của mã vé / mã QR tại cổng soát vé trước khi cho khách vào phòng chiếu. \\ \hline
 \textbf{Actor:} Nhân viên quầy \\ \hline
 \textbf{Dòng sự kiện chính:} \newline 1. Nhân viên mở trang Soát vé \& Tra cứu (/staff).\newline 2. Nhân viên quét mã QR hoặc nhập thủ công mã vé (\#LMC-...) vào ô tra cứu.\newline 3. Hệ thống kiểm tra trạng thái vé (Valid / Used / Cancelled) và thông tin suất chiếu.\newline 4. Nếu vé ở trạng thái Valid, nhân viên nhấn "Xác nhận Cho Vào Rạp".\newline 5. Hệ thống cập nhật Ticket.status = Used và ghi nhận thời điểm check-in. \\ \hline
-\textbf{Dòng sự kiện phụ:} 3.1 Vé đã qua sử dụng (Used) hoặc đã bị hủy (Cancelled): hệ thống hiển thị cảnh báo đỏ KHÔNG HỢP LỆ và khóa nút cho vào rạp. \\ \hline
+\textbf{Dòng sự kiện phụ:} 3.1 Vé đã qua sử dụng hoặc đã bị hủy: hệ thống hiển thị cảnh báo đỏ KHÔNG HỢP LỆ và khóa nút cho vào rạp. \\ \hline
 \textbf{Tiền điều kiện:} Nhân viên đăng nhập quyền STAFF/\allowbreak{}ADMIN; khách hàng cung cấp mã vé hoặc QR. \\ \hline
 \textbf{Hậu điều kiện:} Trạng thái vé chuyển sang Used để chống sử dụng lại lần 2. \\ \hline
 \end{longtable}
@@ -439,7 +439,7 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 \textbf{Actor:} Nhân viên quầy \\ \hline
 \textbf{Dòng sự kiện chính:} \newline 1. Nhân viên mở tab "Kệ Giao Bắp Nước" (/\allowbreak{}staff/\allowbreak{}combos).\newline 2. Nhân viên tìm kiếm đơn hàng theo SĐT, tên khách hoặc mã giao dịch.\newline 3. Nhân viên đối chiếu các món Combo khách đã thanh toán trên màn hình.\newline 4. Nhân viên bấm "Giao Món" hoặc "Xác Nhận Đã Giao Xong Toàn Đơn".\newline 5. Hệ thống cập nhật OrderCombo.isDelivered = true và lưu thời gian giao hàng deliveredAt. \\ \hline
 \textbf{Dòng sự kiện phụ:} 4.1 Đơn đã được giao trước đó: chuyển sang tab "Đã Bàn Giao", không thể giao lại lần 2. \\ \hline
-\textbf{Tiền điều kiện:} Đơn hàng có OrderCombo đã thanh toán thành công (Payment Success). \\ \hline
+\textbf{Tiền điều kiện:} Đơn hàng có OrderCombo đã thanh toán thành công. \\ \hline
 \textbf{Hậu điều kiện:} Trạng thái bàn giao bắp nước chuyển sang Đã nhận. \\ \hline
 \end{longtable}
 }
@@ -462,7 +462,7 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 }
 
 
-\ucsection{UC-17: Xử lý sự cố rạp — Ép hủy vé \& Bồi hoàn 100\% (1 bước)}
+\ucsection{UC-17: Xử lý sự cố rạp — Ép hủy vé \& Bồi hoàn 100\%}
 
 {\footnotesize
 \renewcommand{\arraystretch}{1.25}
@@ -471,7 +471,7 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 \hline
 \textbf{Tóm tắt:} Khi xảy ra sự cố kỹ thuật phòng chiếu/âm thanh, nhân viên ép hủy vé cho khách theo 1 bước với 2 lựa chọn: Hoàn 100\% tiền mặt tại quầy hoặc Cấp Voucher bồi hoàn 100\%, đồng thời tự động gửi email. \\ \hline
 \textbf{Actor:} Nhân viên quầy, Admin \\ \hline
-\textbf{Dòng sự kiện chính:} \newline 1. Tại danh sách vé trên trang Quầy/\allowbreak{}Tra cứu, nhân viên bấm nút "Hủy \& Đền Bù" trên vé cần xử lý sự cố (UC-17).\newline 2. Hệ thống hiển thị Modal chọn Lý do sự cố rạp, Hình thức bồi hoàn (Hoàn 100\% Tiền Mặt Tại Quầy hoặc Cấp Mã Voucher Đền Bù 100\% hạn 30 ngày) và Ghi chú nội bộ.\newline 3. Nhân viên chọn phương án bồi hoàn và bấm "Xác Nhận Hủy \& Hoàn 100\%".\newline 4. Backend gọi API /\allowbreak{}api/\allowbreak{}staff/\allowbreak{}tickets/\{id\}/\allowbreak{}cancel-with-voucher thực hiện giao dịch ACID: chuyển Ticket.status = Cancelled, nhả ghế về EMPTY, lưu cancellationReason, ghi AuditLog; nếu chọn tiền mặt thì cập nhật Payment sang Refunded và lập chứng từ hoàn tiền, nếu chọn voucher thì sinh mã COMP100\_\allowbreak{}... 100\%.\newline 5. Hệ thống tự động gửi email thông báo cho khách hàng (sendTicketCancelledCashRefund hoặc sendVoucherIssued). \\ \hline
+\textbf{Dòng sự kiện chính:} \newline 1. Tại danh sách vé trên trang Quầy/\allowbreak{}Tra cứu, nhân viên bấm nút "Hủy \& Đền Bù" trên vé cần xử lý sự cố.\newline 2. Hệ thống hiển thị Modal chọn Lý do sự cố rạp, Hình thức bồi hoàn (Hoàn 100\% Tiền Mặt Tại Quầy hoặc Cấp Mã Voucher Đền Bù 100\% hạn 30 ngày) và Ghi chú nội bộ.\newline 3. Nhân viên chọn phương án bồi hoàn và bấm "Xác Nhận Hủy \& Hoàn 100\%".\newline 4. Backend gọi API /\allowbreak{}api/\allowbreak{}staff/\allowbreak{}tickets/\{id\}/\allowbreak{}cancel-with-voucher thực hiện giao dịch ACID: chuyển Ticket.status = Cancelled, nhả ghế về EMPTY, lưu cancellationReason, ghi AuditLog; nếu chọn tiền mặt thì cập nhật Payment sang Refunded và lập chứng từ hoàn tiền, nếu chọn voucher thì sinh mã COMP100\_\allowbreak{}... 100\%.\newline 5. Hệ thống tự động gửi email thông báo cho khách hàng (sendTicketCancelledCashRefund hoặc sendVoucherIssued). \\ \hline
 \textbf{Dòng sự kiện phụ:} 4.1 Vé đã ở trạng thái Cancelled: API từ chối xử lý lặp để tránh đền bù hai lần. \\ \hline
 \textbf{Tiền điều kiện:} Nhân viên hoặc Admin đã đăng nhập và vé chưa bị hủy trước đó. \\ \hline
 \textbf{Hậu điều kiện:} Vé bị hủy, ghế trống lại, chứng từ tiền mặt hoặc voucher 100\% được phát hành kèm Audit Log và Email. \\ \hline
@@ -480,18 +480,18 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 
 
 \phantomsection
-\subsubsection*{Nhóm 5: Quản trị danh mục, Suất chiếu \& Báo cáo (Admin)}
-\addcontentsline{toc}{subsection}{\hspace{1.6em}Nhóm 5: Quản trị danh mục, Suất chiếu \& Báo cáo (Admin)}
+\subsubsection*{Nhóm 5: Quản trị danh mục, Suất chiếu \& Báo cáo}
+\addcontentsline{toc}{subsection}{\hspace{1.6em}Nhóm 5: Quản trị danh mục, Suất chiếu \& Báo cáo}
 
 
-\ucsection{UC-18: Quản lý danh mục Phim (Thêm, Sửa, Ngừng chiếu)}
+\ucsection{UC-18: Quản lý danh mục Phim}
 
 {\footnotesize
 \renewcommand{\arraystretch}{1.25}
 \setlength{\tabcolsep}{5pt}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{15.24cm}|}
 \hline
-\textbf{Tóm tắt:} Admin quản trị toàn bộ kho phim của rạp bao gồm thêm mới phim, chỉnh sửa thông tin và ngừng chiếu (xóa mềm). \\ \hline
+\textbf{Tóm tắt:} Admin quản trị toàn bộ kho phim của rạp bao gồm thêm mới phim, chỉnh sửa thông tin và ngừng chiếu. \\ \hline
 \textbf{Actor:} Admin \\ \hline
 \textbf{Dòng sự kiện chính:} \newline 1. Admin truy cập mục "Quản lý Phim" (/\allowbreak{}admin/\allowbreak{}movies).\newline 2. Admin bấm "+ Thêm phim mới" (/\allowbreak{}admin/\allowbreak{}movies/\allowbreak{}add), chọn Sửa (/\allowbreak{}admin/\allowbreak{}movies/\{id\}/\allowbreak{}edit) hoặc Ngừng chiếu / Xóa.\newline 3. Khi thêm/\allowbreak{}sửa, Admin nhập Tên phim, Thể loại, Thời lượng, Đạo diễn, Phân loại độ tuổi, Giá gốc, Ngày khởi chiếu, Poster và Trạng thái (SHOWING/\allowbreak{}UPCOMING/\allowbreak{}ENDED).\newline 4. Hệ thống kiểm tra hợp lệ dữ liệu và cập nhật vào bảng movies trong CSDL.\newline 5. Khi xóa/\allowbreak{}ngừng chiếu, hệ thống thực hiện xóa mềm (isDeleted = true) hoặc chuyển trạng thái ENDED để bảo toàn lịch sử vé cũ. \\ \hline
 \textbf{Dòng sự kiện phụ:} 3.1 Thiếu trường bắt buộc hoặc thời lượng \textless{}= 0: hệ thống báo lỗi và yêu cầu nhập lại. \\ \hline
@@ -508,9 +508,9 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 \setlength{\tabcolsep}{5pt}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{15.24cm}|}
 \hline
-\textbf{Tóm tắt:} Admin lập lịch chiếu cho 5 phòng (Cinema 01–05) đảm bảo không trùng lịch và đủ khoảng nghỉ dọn phòng 15 phút (BR-08); hệ thống tự sinh đủ 50 ghế A1–E10. \\ \hline
+\textbf{Tóm tắt:} Admin lập lịch chiếu cho 5 phòng (Cinema 01–05) đảm bảo không trùng lịch và đủ khoảng nghỉ dọn phòng 15 phút; hệ thống tự sinh đủ 50 ghế A1–E10. \\ \hline
 \textbf{Actor:} Admin \\ \hline
-\textbf{Dòng sự kiện chính:} \newline 1. Admin truy cập mục "Suất chiếu \& Lịch" (/\allowbreak{}admin/\allowbreak{}screenings).\newline 2. Admin chọn "Thêm suất chiếu" (/\allowbreak{}admin/\allowbreak{}screenings/\allowbreak{}add), chọn Phim, Phòng chiếu (Cinema 01–05), Ngày, Giờ bắt đầu và Giá vé.\newline 3. Hệ thống tự động tính Giờ kết thúc = Giờ bắt đầu + Thời lượng phim + 15 phút dọn phòng (BR-08) và kiểm tra xung đột lịch phòng.\newline 4. Nếu không trùng lịch, hệ thống tạo bản ghi Screening và tự động khởi tạo đồng loạt 50 ghế trạng thái EMPTY (A1–A10 đến E1–E10) trong bảng seats.\newline 5. Admin cũng có thể sửa thông tin suất chiếu chưa có vé đặt. \\ \hline
+\textbf{Dòng sự kiện chính:} \newline 1. Admin truy cập mục "Suất chiếu \& Lịch" (/\allowbreak{}admin/\allowbreak{}screenings).\newline 2. Admin chọn "Thêm suất chiếu" (/\allowbreak{}admin/\allowbreak{}screenings/\allowbreak{}add), chọn Phim, Phòng chiếu (Cinema 01–05), Ngày, Giờ bắt đầu và Giá vé.\newline 3. Hệ thống tự động tính Giờ kết thúc = Giờ bắt đầu + Thời lượng phim + 15 phút dọn phòng và kiểm tra xung đột lịch phòng.\newline 4. Nếu không trùng lịch, hệ thống tạo bản ghi Screening và tự động khởi tạo đồng loạt 50 ghế trạng thái EMPTY (A1–A10 đến E1–E10) trong bảng seats.\newline 5. Admin cũng có thể sửa thông tin suất chiếu chưa có vé đặt. \\ \hline
 \textbf{Dòng sự kiện phụ:} \newline 3.1 Phòng chiếu đã có suất chiếu khác giao thoa thời gian (bao gồm 15 phút dọn phòng): hệ thống từ chối và báo lỗi trùng lịch phòng. \\ \hline
 \textbf{Tiền điều kiện:} Admin đã đăng nhập và phim đã tồn tại ở trạng thái khả dụng. \\ \hline
 \textbf{Hậu điều kiện:} Suất chiếu mới được mở bán kèm sơ đồ 50 ghế trống hoàn chỉnh. \\ \hline
@@ -544,7 +544,7 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 \hline
 \textbf{Tóm tắt:} Admin thêm mới, chỉnh sửa giá/hình ảnh, cập nhật tồn kho hoặc ngừng bán các gói Combo bắp nước. \\ \hline
 \textbf{Actor:} Admin \\ \hline
-\textbf{Dòng sự kiện chính:} \newline 1. Admin truy cập trang "Combo Bắp Nước" (/\allowbreak{}admin/\allowbreak{}combos).\newline 2. Admin xem danh sách Combo, tồn kho thực tế và trạng thái (ACTIVE/\allowbreak{}INACTIVE).\newline 3. Admin chọn Thêm combo mới, Sửa thông tin/\allowbreak{}giá/tồn kho hoặc Chuyển trạng thái Ngừng bán (INACTIVE).\newline 4. Hệ thống cập nhật bảng combos trong PostgreSQL và đồng bộ ngay lên màn hình mua vé Online \& POS. \\ \hline
+\textbf{Dòng sự kiện chính:} \newline 1. Admin truy cập trang "Combo Bắp Nước" (/\allowbreak{}admin/\allowbreak{}combos).\newline 2. Admin xem danh sách Combo, tồn kho thực tế và trạng thái (ACTIVE/\allowbreak{}INACTIVE).\newline 3. Admin chọn Thêm combo mới, Sửa thông tin/\allowbreak{}giá/tồn kho hoặc Chuyển trạng thái Ngừng bán.\newline 4. Hệ thống cập nhật bảng combos trong PostgreSQL và đồng bộ ngay lên màn hình mua vé Online \& POS. \\ \hline
 \textbf{Dòng sự kiện phụ:} \newline 3.1 Giá bán \textless{}= 0 hoặc tồn kho âm: hệ thống từ chối lưu và thông báo lỗi. \\ \hline
 \textbf{Tiền điều kiện:} Tài khoản đăng nhập có vai trò ADMIN. \\ \hline
 \textbf{Hậu điều kiện:} Danh mục Combo và tồn kho trên toàn hệ thống được cập nhật chính xác. \\ \hline
@@ -603,16 +603,16 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 }
 
 
-\ucsection{UC-25: Xem Dashboard \& Báo cáo doanh thu tài chính (BR-10)}
+\ucsection{UC-25: Xem Dashboard \& Báo cáo doanh thu tài chính}
 
 {\footnotesize
 \renewcommand{\arraystretch}{1.25}
 \setlength{\tabcolsep}{5pt}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{15.24cm}|}
 \hline
-\textbf{Tóm tắt:} Admin giám sát hoạt động 5 phòng chiếu theo thời gian thực trên Dashboard (biểu đồ Streamgraph) và lọc báo cáo đối soát doanh thu gộp/\allowbreak{}thuần/\allowbreak{}tiền hoàn, xuất file CSV/\allowbreak{}PDF. \\ \hline
+\textbf{Tóm tắt:} Admin giám sát hoạt động 5 phòng chiếu theo thời gian thực trên Dashboard và lọc báo cáo đối soát doanh thu gộp/\allowbreak{}thuần/\allowbreak{}tiền hoàn, xuất file CSV/\allowbreak{}PDF. \\ \hline
 \textbf{Actor:} Admin \\ \hline
-\textbf{Dòng sự kiện chính:} \newline 1. Admin truy cập "Dashboard Tổng Quan" (/\allowbreak{}admin/\allowbreak{}dashboard) để theo dõi KPI ngày, trạng thái 5 phòng chiếu, Top 5 Box Office và biểu đồ doanh thu StreamgraphRevenueChart.\newline 2. Admin truy cập "Báo cáo Kế toán (BR-10)" (/\allowbreak{}admin/\allowbreak{}reports).\newline 3. Admin lọc theo khoảng ngày (Hôm nay / 7 ngày / Tháng này / Tùy chọn), theo Phim hoặc theo Phòng chiếu và bấm "Áp dụng bộ lọc".\newline 4. Hệ thống tính toán Doanh thu gộp, Tiền đã hoàn lại (BR-04), Doanh thu thực thu (vé + combo), Số vé hợp lệ và Tỷ lệ lấp đầy từng suất chiếu.\newline 5. Admin bấm "Xuất Excel / CSV" hoặc "Xuất PDF" để lưu trữ báo cáo. \\ \hline
+\textbf{Dòng sự kiện chính:} \newline 1. Admin truy cập "Dashboard Tổng Quan" (/\allowbreak{}admin/\allowbreak{}dashboard) để theo dõi KPI ngày, trạng thái 5 phòng chiếu, Top 5 Box Office và biểu đồ doanh thu StreamgraphRevenueChart.\newline 2. Admin truy cập "Báo cáo Kế toán" (/\allowbreak{}admin/\allowbreak{}reports).\newline 3. Admin lọc theo khoảng ngày (Hôm nay / 7 ngày / Tháng này / Tùy chọn), theo Phim hoặc theo Phòng chiếu và bấm "Áp dụng bộ lọc".\newline 4. Hệ thống tính toán Doanh thu gộp, Tiền đã hoàn lại, Doanh thu thực thu (vé + combo), Số vé hợp lệ và Tỷ lệ lấp đầy từng suất chiếu.\newline 5. Admin bấm "Xuất Excel / CSV" hoặc "Xuất PDF" để lưu trữ báo cáo. \\ \hline
 \textbf{Dòng sự kiện phụ:} 3.1 Ngày bắt đầu lớn hơn ngày kết thúc: hệ thống báo lỗi 400 và yêu cầu chọn lại khoảng thời gian. \\ \hline
 \textbf{Tiền điều kiện:} Tài khoản đăng nhập có vai trò ADMIN. \\ \hline
 \textbf{Hậu điều kiện:} Admin nắm bắt đầy đủ tình hình vận hành rạp và tải được tệp báo cáo đối soát tài chính. \\ \hline
@@ -620,44 +620,44 @@ Phần đặc tả gồm 25 Use Case cho ba vai trò Khách hàng, Nhân viên q
 }
 
 
-\section{Mô hình Sequence (Biểu đồ tuần tự)}
+\section{Sơ đồ tuần tự}
 
-Hệ thống gồm 38 biểu đồ tuần tự mô tả luồng thông điệp giữa Tác nhân (Actor) và các thành phần dạng participant (Giao diện Frontend Next.js, API Route Handler, Cơ sở dữ liệu PostgreSQL/\allowbreak{}Prisma, Cổng ZaloPay/\allowbreak{}VNPay, Dịch vụ Email SMTP).
+Hệ thống gồm 38 biểu đồ tuần tự mô tả luồng thông điệp giữa Tác nhân và các thành phần dạng participant (Giao diện Frontend Next.js, API Route Handler, Cơ sở dữ liệu PostgreSQL/\allowbreak{}Prisma, Cổng ZaloPay/\allowbreak{}VNPay, Dịch vụ Email SMTP).
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: ĐĂNG KÝ TÀI KHOẢN KHÁCH HÀNG (CUSTOMER SIGN UP)}
+\subsection{SƠ ĐỒ TUẦN TỰ: ĐĂNG KÝ TÀI KHOẢN KHÁCH HÀNG}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_012.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: ĐĂNG KÝ TÀI KHOẢN KHÁCH HÀNG (CUSTOMER SIGN UP)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: ĐĂNG KÝ TÀI KHOẢN KHÁCH HÀNG}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: ĐĂNG NHẬP \& PHÂN QUYỀN ĐIỀU HƯỚNG (LOGIN \& RBAC ROUTING)}
+\subsection{SƠ ĐỒ TUẦN TỰ: ĐĂNG NHẬP \& PHÂN QUYỀN ĐIỀU HƯỚNG}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_013.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: ĐĂNG NHẬP \& PHÂN QUYỀN ĐIỀU HƯỚNG (LOGIN \& RBAC ROUTING)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: ĐĂNG NHẬP \& PHÂN QUYỀN ĐIỀU HƯỚNG}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: ĐĂNG XUẤT HỆ THỐNG (LOGOUT / SIGN OUT)}
+\subsection{SƠ ĐỒ TUẦN TỰ: ĐĂNG XUẤT HỆ THỐNG}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_014.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: ĐĂNG XUẤT HỆ THỐNG (LOGOUT / SIGN OUT)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: ĐĂNG XUẤT HỆ THỐNG}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: MUA VÉ VÀ ĐẶT COMBO ONLINE (TỔNG QUAN)}
+\subsection{SƠ ĐỒ TUẦN TỰ: MUA VÉ VÀ ĐẶT COMBO ONLINE - TỔNG QUAN}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_015.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: MUA VÉ VÀ ĐẶT COMBO ONLINE (TỔNG QUAN)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: MUA VÉ VÀ ĐẶT COMBO ONLINE - TỔNG QUAN}
 \end{figure}
 
 
@@ -706,426 +706,426 @@ Hệ thống gồm 38 biểu đồ tuần tự mô tả luồng thông điệp g
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: XỬ LÝ THANH TOÁN ONLINE QUA CỔNG NỘI BỘ (ZALOPAY \& VNPAY GATEWAY)}
+\subsection{SƠ ĐỒ TUẦN TỰ: XỬ LÝ THANH TOÁN ONLINE QUA CỔNG NỘI BỘ}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_021.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: XỬ LÝ THANH TOÁN ONLINE QUA CỔNG NỘI BỘ (ZALOPAY \& VNPAY GATEWAY)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: XỬ LÝ THANH TOÁN ONLINE QUA CỔNG NỘI BỘ}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: THANH TOÁN ZALOPAY \& VNPAY GATEWAY (TÀI KHOẢN BÊN THỨ 3 \& KIỂM TRA SỐ DƯ)}
+\subsection{SƠ ĐỒ TUẦN TỰ: THANH TOÁN ZALOPAY \& VNPAY GATEWAY - KIỂM TRA SỐ DƯ}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_022.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: THANH TOÁN ZALOPAY \& VNPAY GATEWAY (TÀI KHOẢN BÊN THỨ 3 \& KIỂM TRA SỐ DƯ)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: THANH TOÁN ZALOPAY \& VNPAY GATEWAY - KIỂM TRA SỐ DƯ}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: BÁN VÉ TẠI QUẦY POS (IN-PERSON TICKET SALES)}
+\subsection{SƠ ĐỒ TUẦN TỰ: BÁN VÉ TẠI QUẦY POS}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_023.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: BÁN VÉ TẠI QUẦY POS (IN-PERSON TICKET SALES)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: BÁN VÉ TẠI QUẦY POS}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: BÁN COMBO BẮP NƯỚC LẺ TẠI QUẦY POS (POS STANDALONE COMBO SALES)}
+\subsection{SƠ ĐỒ TUẦN TỰ: BÁN COMBO BẮP NƯỚC LẺ TẠI QUẦY POS}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_024.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: BÁN COMBO BẮP NƯỚC LẺ TẠI QUẦY POS (POS STANDALONE COMBO SALES)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: BÁN COMBO BẮP NƯỚC LẺ TẠI QUẦY POS}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: SOÁT VÉ VÀO RẠP BẰNG MÃ QR (TICKET CHECK-IN)}
+\subsection{SƠ ĐỒ TUẦN TỰ: SOÁT VÉ VÀO RẠP BẰNG MÃ QR}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_025.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: SOÁT VÉ VÀO RẠP BẰNG MÃ QR (TICKET CHECK-IN)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: SOÁT VÉ VÀO RẠP BẰNG MÃ QR}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: GIAO NHẬN COMBO ĐÃ ĐẶT ONLINE (COMBO FULFILLMENT)}
+\subsection{SƠ ĐỒ TUẦN TỰ: GIAO NHẬN COMBO ĐÃ ĐẶT ONLINE}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_026.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: GIAO NHẬN COMBO ĐÃ ĐẶT ONLINE (COMBO FULFILLMENT)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: GIAO NHẬN COMBO ĐÃ ĐẶT ONLINE}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: TRA CỨU \& QUẢN LÝ VÉ KHÁCH HÀNG (TICKET LOOKUP \& MANAGEMENT)}
+\subsection{SƠ ĐỒ TUẦN TỰ: TRA CỨU \& QUẢN LÝ VÉ KHÁCH HÀNG}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_027.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: TRA CỨU \& QUẢN LÝ VÉ KHÁCH HÀNG (TICKET LOOKUP \& MANAGEMENT)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: TRA CỨU \& QUẢN LÝ VÉ KHÁCH HÀNG}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: KHÁCH HÀNG TỰ HỦY VÉ \& CẤP VOUCHER BỒI HOÀN (CUSTOMER CANCELLATION)}
+\subsection{SƠ ĐỒ TUẦN TỰ: KHÁCH HÀNG TỰ HỦY VÉ \& CẤP VOUCHER BỒI HOÀN}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_028.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: KHÁCH HÀNG TỰ HỦY VÉ \& CẤP VOUCHER BỒI HOÀN (CUSTOMER CANCELLATION)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: KHÁCH HÀNG TỰ HỦY VÉ \& CẤP VOUCHER BỒI HOÀN}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: HỦY VÉ SỰ CỐ RẠP \& BỒI HOÀN 1 BƯỚC (TIỀN MẶT / VOUCHER 100\%)}
+\subsection{SƠ ĐỒ TUẦN TỰ: HỦY VÉ SỰ CỐ RẠP \& BỒI HOÀN 1 BƯỚC}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_029.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: HỦY VÉ SỰ CỐ RẠP \& BỒI HOÀN 1 BƯỚC (TIỀN MẶT / VOUCHER 100\%)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: HỦY VÉ SỰ CỐ RẠP \& BỒI HOÀN 1 BƯỚC}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: KHÁCH HÀNG ĐÁNH GIÁ \& BÌNH LUẬN PHIM (MOVIE REVIEW)}
+\subsection{SƠ ĐỒ TUẦN TỰ: KHÁCH HÀNG ĐÁNH GIÁ \& BÌNH LUẬN PHIM}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_030.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: KHÁCH HÀNG ĐÁNH GIÁ \& BÌNH LUẬN PHIM (MOVIE REVIEW)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: KHÁCH HÀNG ĐÁNH GIÁ \& BÌNH LUẬN PHIM}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: QUẢN LÝ \& KIỂM DUYỆT ĐÁNH GIÁ PHIM (ADMIN REVIEW MODERATION)}
+\subsection{SƠ ĐỒ TUẦN TỰ: QUẢN LÝ \& KIỂM DUYỆT ĐÁNH GIÁ PHIM}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_031.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: QUẢN LÝ \& KIỂM DUYỆT ĐÁNH GIÁ PHIM (ADMIN REVIEW MODERATION)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: QUẢN LÝ \& KIỂM DUYỆT ĐÁNH GIÁ PHIM}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ DANH MỤC PHIM (TỔNG QUAN)}
+\subsection{SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ DANH MỤC PHIM - TỔNG QUAN}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_032.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ DANH MỤC PHIM (TỔNG QUAN)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ DANH MỤC PHIM - TỔNG QUAN}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: THÊM PHIM MỚI (FR-ADM-01, BR-02)}
+\subsection{SƠ ĐỒ TUẦN TỰ: THÊM PHIM MỚI}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_033.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: THÊM PHIM MỚI (FR-ADM-01, BR-02)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: THÊM PHIM MỚI}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA THÔNG TIN PHIM (FR-ADM-01, BR-02)}
+\subsection{SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA THÔNG TIN PHIM}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_034.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA THÔNG TIN PHIM (FR-ADM-01, BR-02)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA THÔNG TIN PHIM}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: NGỪNG CHIẾU / XÓA PHIM (FR-ADM-02, BR-07)}
+\subsection{SƠ ĐỒ TUẦN TỰ: NGỪNG CHIẾU / XÓA PHIM}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_035.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: NGỪNG CHIẾU / XÓA PHIM (FR-ADM-02, BR-07)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: NGỪNG CHIẾU / XÓA PHIM}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ DANH MỤC COMBO BẮP NƯỚC (TỔNG QUAN)}
+\subsection{SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ DANH MỤC COMBO BẮP NƯỚC - TỔNG QUAN}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_036.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ DANH MỤC COMBO BẮP NƯỚC (TỔNG QUAN)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ DANH MỤC COMBO BẮP NƯỚC - TỔNG QUAN}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: THÊM COMBO MỚI (UC-21)}
+\subsection{SƠ ĐỒ TUẦN TỰ: THÊM COMBO MỚI}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_037.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: THÊM COMBO MỚI (UC-21)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: THÊM COMBO MỚI}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA THÔNG TIN COMBO (UC-21)}
+\subsection{SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA THÔNG TIN COMBO}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_038.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA THÔNG TIN COMBO (UC-21)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA THÔNG TIN COMBO}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: NGỪNG BÁN / XÓA COMBO BẮP NƯỚC (UC-21)}
+\subsection{SƠ ĐỒ TUẦN TỰ: NGỪNG BÁN / XÓA COMBO BẮP NƯỚC}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_039.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: NGỪNG BÁN / XÓA COMBO BẮP NƯỚC (UC-21)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: NGỪNG BÁN / XÓA COMBO BẮP NƯỚC}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: CẬP NHẬT TỒN KHO COMBO (UC-21)}
+\subsection{SƠ ĐỒ TUẦN TỰ: CẬP NHẬT TỒN KHO COMBO}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_040.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: CẬP NHẬT TỒN KHO COMBO (UC-21)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: CẬP NHẬT TỒN KHO COMBO}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ VOUCHER KHUYẾN MÃI (TỔNG QUAN - FR-VOU-01, BR-03)}
+\subsection{SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ VOUCHER KHUYẾN MÃI - TỔNG QUAN}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_041.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ VOUCHER KHUYẾN MÃI (TỔNG QUAN - FR-VOU-01, BR-03)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ VOUCHER KHUYẾN MÃI - TỔNG QUAN}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: THÊM VOUCHER MỚI (FR-VOU-01)}
+\subsection{SƠ ĐỒ TUẦN TỰ: THÊM VOUCHER MỚI}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_042.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: THÊM VOUCHER MỚI (FR-VOU-01)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: THÊM VOUCHER MỚI}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA VOUCHER (FR-VOU-01)}
+\subsection{SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA VOUCHER}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_043.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA VOUCHER (FR-VOU-01)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA VOUCHER}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: XÓA / VÔ HIỆU HÓA VOUCHER (FR-VOU-01)}
+\subsection{SƠ ĐỒ TUẦN TỰ: XÓA / VÔ HIỆU HÓA VOUCHER}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_044.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: XÓA / VÔ HIỆU HÓA VOUCHER (FR-VOU-01)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: XÓA / VÔ HIỆU HÓA VOUCHER}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ LỊCH CHIẾU VÀ SUẤT CHIẾU (TỔNG QUAN - FR-ADM-03, FR-ADM-04, BR-01, BR-04, BR-08)}
+\subsection{SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ LỊCH CHIẾU VÀ SUẤT CHIẾU - TỔNG QUAN}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_045.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ LỊCH CHIẾU VÀ SUẤT CHIẾU (TỔNG QUAN - FR-ADM-03, FR-ADM-04, BR-01, BR-04, BR-08)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: QUẢN TRỊ LỊCH CHIẾU VÀ SUẤT CHIẾU - TỔNG QUAN}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: THÊM MỚI SUẤT CHIẾU (FR-ADM-03, BR-01, BR-08)}
+\subsection{SƠ ĐỒ TUẦN TỰ: THÊM MỚI SUẤT CHIẾU}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_046.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: THÊM MỚI SUẤT CHIẾU (FR-ADM-03, BR-01, BR-08)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: THÊM MỚI SUẤT CHIẾU}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: KIỂM TRA CHỐNG TRÙNG LỊCH PHÒNG CHIẾU \& ĐỘ PHÙ HỢP SUẤT CHIẾU (BR-02, BR-08)}
+\subsection{SƠ ĐỒ TUẦN TỰ: KIỂM TRA CHỐNG TRÙNG LỊCH PHÒNG CHIẾU \& ĐỘ PHÙ HỢP SUẤT CHIẾU}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_047.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: KIỂM TRA CHỐNG TRÙNG LỊCH PHÒNG CHIẾU \& ĐỘ PHÙ HỢP SUẤT CHIẾU (BR-02, BR-08)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: KIỂM TRA CHỐNG TRÙNG LỊCH PHÒNG CHIẾU \& ĐỘ PHÙ HỢP SUẤT CHIẾU}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA SUẤT CHIẾU (FR-ADM-03, BR-08)}
+\subsection{SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA SUẤT CHIẾU}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_048.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA SUẤT CHIẾU (FR-ADM-03, BR-08)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: CHỈNH SỬA SUẤT CHIẾU}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ TUẦN TỰ: BÁO CÁO DOANH THU \& DASHBOARD TÀI CHÍNH (ADMIN DASHBOARD \& REPORTS)}
+\subsection{SƠ ĐỒ TUẦN TỰ: BÁO CÁO DOANH THU \& DASHBOARD TÀI CHÍNH}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_049.pdf}
-  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: BÁO CÁO DOANH THU \& DASHBOARD TÀI CHÍNH (ADMIN DASHBOARD \& REPORTS)}
+  \caption{Sequence Diagram: SƠ ĐỒ TUẦN TỰ: BÁO CÁO DOANH THU \& DASHBOARD TÀI CHÍNH}
 \end{figure}
 
 
-\section{Lược đồ Activity (Biểu đồ hoạt động)}
+\section{Sơ đồ hoạt động}
 
 Hệ thống gồm 17 lược đồ hoạt động trình bày theo cấu trúc swimlane giữa hai làn ([Tác nhân] $\leftrightarrow$ Hệ thống), thể hiện tuần tự các bước xử lý và nhánh ngoại lệ.
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: ĐĂNG NHẬP \& PHÂN QUYỀN ĐIỀU HƯỚNG (LOGIN \& RBAC ROUTING)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: ĐĂNG NHẬP \& PHÂN QUYỀN ĐIỀU HƯỚNG}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_050.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: ĐĂNG NHẬP \& PHÂN QUYỀN ĐIỀU HƯỚNG (LOGIN \& RBAC ROUTING)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: ĐĂNG NHẬP \& PHÂN QUYỀN ĐIỀU HƯỚNG}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: ĐĂNG KÝ TÀI KHOẢN KHÁCH HÀNG (CUSTOMER SIGN UP)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: ĐĂNG KÝ TÀI KHOẢN KHÁCH HÀNG}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_051.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: ĐĂNG KÝ TÀI KHOẢN KHÁCH HÀNG (CUSTOMER SIGN UP)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: ĐĂNG KÝ TÀI KHOẢN KHÁCH HÀNG}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: ĐĂNG XUẤT HỆ THỐNG (LOGOUT / SIGN OUT)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: ĐĂNG XUẤT HỆ THỐNG}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_052.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: ĐĂNG XUẤT HỆ THỐNG (LOGOUT / SIGN OUT)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: ĐĂNG XUẤT HỆ THỐNG}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: ĐÁNH GIÁ VÀ QUẢN LÝ ĐÁNH GIÁ PHIM (MOVIE REVIEWS)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: ĐÁNH GIÁ VÀ QUẢN LÝ ĐÁNH GIÁ PHIM}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_053.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: ĐÁNH GIÁ VÀ QUẢN LÝ ĐÁNH GIÁ PHIM (MOVIE REVIEWS)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: ĐÁNH GIÁ VÀ QUẢN LÝ ĐÁNH GIÁ PHIM}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: ĐẶT VÉ VÀ MUA COMBO ONLINE (ONLINE TICKET \& COMBO BOOKING)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: ĐẶT VÉ VÀ MUA COMBO ONLINE}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_054.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: ĐẶT VÉ VÀ MUA COMBO ONLINE (ONLINE TICKET \& COMBO BOOKING)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: ĐẶT VÉ VÀ MUA COMBO ONLINE}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: BÁN VÉ TẠI QUẦY (POS TICKET SALES)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: BÁN VÉ TẠI QUẦY}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_055.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: BÁN VÉ TẠI QUẦY (POS TICKET SALES)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: BÁN VÉ TẠI QUẦY}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: BÁN COMBO BẮP NƯỚC TẠI QUẦY (POS COMBO SALES)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: BÁN COMBO BẮP NƯỚC TẠI QUẦY}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_056.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: BÁN COMBO BẮP NƯỚC TẠI QUẦY (POS COMBO SALES)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: BÁN COMBO BẮP NƯỚC TẠI QUẦY}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: SOÁT VÉ VÀO RẠP (TICKET CHECK-IN)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: SOÁT VÉ VÀO RẠP}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_057.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: SOÁT VÉ VÀO RẠP (TICKET CHECK-IN)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: SOÁT VÉ VÀO RẠP}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: GIAO NHẬN COMBO ĐÃ ĐẶT ONLINE (COMBO FULFILLMENT)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: GIAO NHẬN COMBO ĐÃ ĐẶT ONLINE}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_058.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: GIAO NHẬN COMBO ĐÃ ĐẶT ONLINE (COMBO FULFILLMENT)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: GIAO NHẬN COMBO ĐÃ ĐẶT ONLINE}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: KHÁCH HỦY VÉ VÀ CẤP VOUCHER 50\% (CUSTOMER TICKET CANCELLATION - BR-03 \& FR-CAN-01)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: KHÁCH HỦY VÉ VÀ CẤP VOUCHER 50\%}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_059.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: KHÁCH HỦY VÉ VÀ CẤP VOUCHER 50\% (CUSTOMER TICKET CANCELLATION - BR-03 \& FR-CAN-01)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: KHÁCH HỦY VÉ VÀ CẤP VOUCHER 50\%}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: RẠP HỦY VÉ \& BỒI HOÀN 1 BƯỚC (CASH 100\% / VOUCHER 100\%)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: RẠP HỦY VÉ \& BỒI HOÀN 1 BƯỚC}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_060.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: RẠP HỦY VÉ \& BỒI HOÀN 1 BƯỚC (CASH 100\% / VOUCHER 100\%)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: RẠP HỦY VÉ \& BỒI HOÀN 1 BƯỚC}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: QUẢN LÝ VOUCHER KHUYẾN MÃI (VOUCHER MANAGEMENT)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: QUẢN LÝ VOUCHER KHUYẾN MÃI}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_061.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: QUẢN LÝ VOUCHER KHUYẾN MÃI (VOUCHER MANAGEMENT)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: QUẢN LÝ VOUCHER KHUYẾN MÃI}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: QUẢN LÝ DANH MỤC PHIM (MOVIE MANAGEMENT)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: QUẢN LÝ DANH MỤC PHIM}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_062.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: QUẢN LÝ DANH MỤC PHIM (MOVIE MANAGEMENT)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: QUẢN LÝ DANH MỤC PHIM}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: LÊN LỊCH VÀ QUẢN LÝ SUẤT CHIẾU (SCREENING MANAGEMENT)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: LÊN LỊCH VÀ QUẢN LÝ SUẤT CHIẾU}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_063.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: LÊN LỊCH VÀ QUẢN LÝ SUẤT CHIẾU (SCREENING MANAGEMENT)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: LÊN LỊCH VÀ QUẢN LÝ SUẤT CHIẾU}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: HỦY SUẤT CHIẾU KHẨN CẤP DO SỰ CỐ (DELETE /api/screenings/[id])}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: HỦY SUẤT CHIẾU KHẨN CẤP DO SỰ CỐ}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_064.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: HỦY SUẤT CHIẾU KHẨN CẤP DO SỰ CỐ (DELETE /api/screenings/[id])}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: HỦY SUẤT CHIẾU KHẨN CẤP DO SỰ CỐ}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: QUẢN LÝ COMBO BẮP NƯỚC (COMBO MANAGEMENT)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: QUẢN LÝ COMBO BẮP NƯỚC}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_065.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: QUẢN LÝ COMBO BẮP NƯỚC (COMBO MANAGEMENT)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: QUẢN LÝ COMBO BẮP NƯỚC}
 \end{figure}
 
 
-\subsection{SƠ ĐỒ HOẠT ĐỘNG: DASHBOARD \& BÁO CÁO DOANH THU TÀI CHÍNH (ADMIN DASHBOARD \& REPORTS)}
+\subsection{SƠ ĐỒ HOẠT ĐỘNG: DASHBOARD \& BÁO CÁO DOANH THU TÀI CHÍNH}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{images/fig_066.pdf}
-  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: DASHBOARD \& BÁO CÁO DOANH THU TÀI CHÍNH (ADMIN DASHBOARD \& REPORTS)}
+  \caption{Activity Diagram: SƠ ĐỒ HOẠT ĐỘNG: DASHBOARD \& BÁO CÁO DOANH THU TÀI CHÍNH}
 \end{figure}
 
 
-\section{Sơ đồ trạng thái (State Diagram)}
+\section{Sơ đồ trạng thái}
 
 Sáu sơ đồ trạng thái dưới đây mô tả vòng đời chuyển trạng thái của 6 thực thể chính: Combo, Movie, Payment, Screening, Seat và Ticket.
 

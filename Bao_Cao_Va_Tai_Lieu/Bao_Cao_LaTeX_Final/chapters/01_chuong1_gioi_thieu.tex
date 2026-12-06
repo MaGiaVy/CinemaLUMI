@@ -3,14 +3,14 @@
 
 \section{Bối cảnh và Lý do chọn đề tài}
 
-Một nhóm sinh viên khởi nghiệp xây dựng hệ thống quản lý rạp chiếu phim quy mô nhỏ mang tên LumiCinema, phục vụ hai kênh bán vé: trực tuyến (Online) và trực tiếp tại quầy (POS). Ngoài vé xem phim, rạp còn bán kèm các gói bắp nước (Combo).
+Một nhóm sinh viên khởi nghiệp xây dựng hệ thống quản lý rạp chiếu phim quy mô nhỏ mang tên LumiCinema, phục vụ hai kênh bán vé: trực tuyến và trực tiếp tại quầy. Ngoài vé xem phim, rạp còn bán kèm các gói bắp nước combo.
 
 Khi vận hành thủ công, rạp dễ gặp các lỗi như đặt trùng ghế lúc nhiều khách chọn cùng thời điểm, bán vượt tồn kho bắp nước, sai lệch đối soát tiền hoàn khi hủy vé do sự cố, hoặc khó kiểm tra vé hợp lệ tại cổng vào. Hệ thống LumiCinema được phân tích và xây dựng để xử lý trực tiếp các bài toán nghiệp vụ này.
 
 
 \section{Hướng giải quyết dự kiến}
 
-\hangitem{•  \textbf{Khảo sát \& phân tích yêu cầu:} Thu thập bộ câu hỏi nghiệp vụ của rạp (khóa ghế, hoàn hủy, suất chiếu, combo, thống kê) và lập tài liệu đặc tả yêu cầu phần mềm (SRS).}
+\hangitem{•  \textbf{Khảo sát \& phân tích yêu cầu:} Thu thập bộ câu hỏi nghiệp vụ của rạp (khóa ghế, hoàn hủy, suất chiếu, combo, thống kê) và lập tài liệu đặc tả yêu cầu phần mềm.}
 
 \hangitem{•  \textbf{Mô hình hóa hướng đối tượng UML:} Xây dựng sơ đồ BFD, 10 sơ đồ Use Case kèm 25 bảng đặc tả, 38 sơ đồ Sequence, 17 lược đồ Activity, 6 sơ đồ State và Sơ đồ Lớp gồm 22 lớp.}
 
@@ -29,7 +29,7 @@ Hệ thống LumiCinema áp dụng cho mô hình một rạp chiếu phim với 
 
 \hangitem{•  \textbf{Kênh bán vé \& Thanh toán:} Hỗ trợ đồng thời 2 kênh là Online (thanh toán qua cổng ZaloPay hoặc VNPay Gateway có số dư ví, nạp tiền và QR) và Tại quầy POS (tiền mặt hoặc chuyển khoản).}
 
-\hangitem{•  \textbf{Quy chế vận hành \& Thông báo:} Giữ ghế tạm thời 10 phút, dọn phòng 15 phút giữa 2 suất liên tiếp (BR-08), khách hủy vé trước giờ chiếu $\geq$ 2 tiếng nhận voucher giảm 50\% (hạn 30 ngày), hủy sự cố rạp bồi hoàn 100\% tiền mặt hoặc voucher 100\%, gửi email tự động qua Nodemailer SMTP.}
+\hangitem{•  \textbf{Quy chế vận hành \& Thông báo:} Giữ ghế tạm thời 10 phút, dọn phòng 15 phút giữa 2 suất liên tiếp, khách hủy vé trước giờ chiếu $\geq$ 2 tiếng nhận voucher giảm 50\% (hạn 30 ngày), hủy sự cố rạp bồi hoàn 100\% tiền mặt hoặc voucher 100\%, gửi email tự động qua Nodemailer SMTP.}
 
 
 \section{Mục tiêu của đồ án}
@@ -57,7 +57,7 @@ Phạm vi chức năng của 3 nhóm người dùng được tổng hợp trong 
 \rowcolor{headerblue} \textbf{Nhóm người dùng} & \textbf{Chức năng chính} \\ \hline
 \endhead
 \textbf{Khách hàng} & Đăng ký, đăng nhập, xem phim \& suất chiếu, chọn ghế (A1–E10) \& loại vé (Người lớn 100\% / Trẻ em 50\%), đặt combo bắp nước, áp dụng voucher, thanh toán online qua cổng ZaloPay/\allowbreak{}VNPay Gateway, xem lịch sử vé \& mã QR, tự hủy vé trước $\geq$ 2 giờ (nhận voucher 50\%), đánh giá phim (1–5 sao + bình luận). \\ \hline
-\textbf{Nhân viên quầy} & Bán vé và combo tại quầy (POS), tìm/\allowbreak{}gắn khách hàng theo SĐT/\allowbreak{}Email, áp dụng voucher, soát vé bằng mã vé/QR để cho phép vào rạp, giao combo tại quầy (chuyển trạng thái đã nhận), hỗ trợ hủy vé theo yêu cầu khách (voucher 50\%) và xử lý ép hủy vé sự cố rạp 1 bước (hoàn 100\% tiền mặt hoặc cấp voucher 100\%). \\ \hline
+\textbf{Nhân viên quầy} & Bán vé và combo tại quầy, tìm/\allowbreak{}gắn khách hàng theo SĐT/\allowbreak{}Email, áp dụng voucher, soát vé bằng mã vé/QR để cho phép vào rạp, giao combo tại quầy (chuyển trạng thái đã nhận), hỗ trợ hủy vé theo yêu cầu khách (voucher 50\%) và xử lý ép hủy vé sự cố rạp 1 bước (hoàn 100\% tiền mặt hoặc cấp voucher 100\%). \\ \hline
 \textbf{Admin} & Quản lý danh mục Phim (thêm, sửa, ngừng chiếu), Suất chiếu (thêm, sửa, tự khởi tạo 50 ghế, kiểm soát dọn phòng 15p BR-08, hủy suất chiếu sự cố), Combo (thêm, sửa, ngừng bán, tồn kho), Bảng giá vé, Voucher, Kiểm duyệt đánh giá, xem Dashboard trực quan và xuất báo cáo kế toán CSV/\allowbreak{}PDF. \\ \hline
 \end{longtable}
 }

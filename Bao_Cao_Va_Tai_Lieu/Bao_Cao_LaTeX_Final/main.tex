@@ -4,7 +4,11 @@
 % GÓI THƯ VIỆN CHUẨN XELATEX + TIẾNG VIỆT (CHẠY MƯỢT 100% TRÊN OVERLEAF)
 % =========================================================================
 \usepackage{fontspec}
-\setmainfont{TeX Gyre Termes} % Tương đương 100% Times New Roman, có sẵn trên Overleaf
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}%
+}{%
+  \setmainfont{TeX Gyre Termes}%
+}
 \setsansfont{TeX Gyre Heros}
 \setmonofont[Scale=0.85]{DejaVu Sans Mono}
 
@@ -40,8 +44,12 @@
     pdftitle={Báo cáo đồ án OOAD - LumiCinema - Nhóm 10},
     pdfauthor={Nhóm 10 - Đại học Sài Gòn}
 }
+\urlstyle{same}
 
-% Cỡ chữ 13pt và giãn dòng 1.5 lines chuẩn theo YeuCauDoAn-OOAD.pdf
+% Cỡ chữ chuẩn 13pt toàn tài liệu và giãn dòng chính xác 1.5 lines theo YeuCauDoAn-OOAD.pdf
+\makeatletter
+\renewcommand{\normalsize}{\@setfontsize\normalsize{13pt}{15.6pt}}
+\makeatother
 \onehalfspacing
 \setlength{\parindent}{0.7cm}
 \setlength{\parskip}{4pt}
@@ -100,13 +108,6 @@
   \par\noindent\hangindent=1.0cm\hangafter=1\hspace*{0.55cm}#1\par%
 }
 
-% Ghi chú căn giữa ngay dưới tiêu đề Danh mục Hình ảnh / Bảng biểu
-\newcommand{\listnote}[1]{%
-  \par\vspace{-0.35cm}%
-  {\centering\fontsize{12pt}{16pt}\selectfont\textit{#1}\par}%
-  \vspace{0.25cm}%
-}
-
 % Căn lề Danh mục Hình ảnh / Bảng biểu đủ rộng cho số 2.72
 \makeatletter
 \renewcommand*\l@figure{\@dottedtocline{1}{1.0em}{2.8em}}
@@ -124,7 +125,7 @@
 }
 
 \AtBeginDocument{%
-  \fontsize{13pt}{19.5pt}\selectfont
+  \normalsize
   \renewcommand{\contentsname}{MỤC LỤC}
   \renewcommand{\listfigurename}{DANH MỤC HÌNH ẢNH}
   \renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}
@@ -199,10 +200,8 @@
 \tableofcontents
 \clearpage
 \listoffigures
-\addtocontents{lof}{\protect\listnote{(Giữ phím Ctrl và nhấp chuột vào tên hình để nhảy nhanh đến sơ đồ / giao diện đó)}}
 \clearpage
 \listoftables
-\addtocontents{lot}{\protect\listnote{(Giữ phím Ctrl và nhấp chuột vào tên bảng để nhảy nhanh đến bảng dữ liệu đó)}}
 \clearpage
 
 % =========================================================================
@@ -213,5 +212,6 @@
 \input{chapters/03_chuong3_thiet_ke}
 \input{chapters/04_chuong4_cai_dat_thu_nghiem}
 \input{chapters/05_chuong5_ket_luan}
+\input{chapters/06_tai_lieu_tham_khao}
 
 \end{document}

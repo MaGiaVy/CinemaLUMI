@@ -18,7 +18,7 @@ activate UI
 
 UI -> API : GET /api/screenings?date=today
 activate API
-API -> DB : prisma.screening.findMany({ where: { status: 'ACTIVE' } })
+API -> DB : prisma.screening.findMany({ where: { status: { in: ['UPCOMING', 'SHOWING'] } } })
 activate DB
 DB --> API : Trả về danh sách phim, phòng chiếu và suất chiếu
 deactivate DB
@@ -39,7 +39,7 @@ deactivate API
 
 UI --> NV : Hiển thị sơ đồ ma trận 50 ghế phòng chiếu
 NV -> UI : Chọn vị trí ghế (tối đa 8 ghế), chọn loại vé (Người lớn 100%, Trẻ em 50% - BR-02),\nchọn kèm Combo bắp nước (nếu khách mua thêm) và nhập SĐT/Email khách (nếu có)
-NV -> UI : Chọn phương thức thanh toán tại quầy (Tiền mặt / Chuyển khoản) & bấm "Xuất vé"
+NV -> UI : Chọn phương thức thanh toán tại quầy (Cash / ZaloPay) & bấm "Xuất vé"
 
 UI -> API : POST /api/staff/pos/tickets\n{ screeningId, seatIds, ticketTypes, combos: [{ comboId, quantity }], customerPhoneOrEmail, paymentMethod }
 activate API

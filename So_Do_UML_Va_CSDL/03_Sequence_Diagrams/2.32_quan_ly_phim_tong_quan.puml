@@ -82,24 +82,24 @@ else Quản trị viên chọn Ngừng chiếu / Xóa phim (FR-ADM-02, BR-07)
         C --> UI: 400 Bad Request\n("Không thể ngừng chiếu/xóa phim đang có suất chiếu UPCOMING hoặc SHOWING")
         UI --> A: Hiển thị cảnh báo chặn xóa phim
     else Không còn suất chiếu UPCOMING / SHOWING
-        C -> DB: Kiểm tra lịch sử bán vé (prisma.ticket.findFirst)\nThực hiện Soft Delete bảo toàn doanh thu (FR-ADM-02, BR-07):\nprisma.movie.update({ where: { id: movieId }, data: { status: 'ENDED', isDeleted: true } })
+        C -> DB: Kiểm tra lịch sử bán vé: prisma.ticket.findFirst({ where: { screening: { movieId } } })\n- Nếu đã có vé: prisma.movie.update({ where: { id: movieId }, data: { status: 'ENDED' } })\n- Nếu chưa có vé: prisma.movie.delete({ where: { id: movieId } })
         activate DB
-        DB --> C: Xác nhận cập nhật status = 'ENDED', isDeleted = true
+        DB --> C: Xác nhận lưu trữ (status = 'ENDED') hoặc xóa bản ghi phim
         deactivate DB
-        C --> UI: 200 OK (Ngừng chiếu / Xóa mềm thành công)
+        C --> UI: 200 OK (Lưu trữ / Xóa phim thành công)
         UI --> A: Hiển thị Toast thành công & làm mới bảng phim
     end
     deactivate C
     deactivate UI
-else Quản trị viên chọn Cấu hình bảng giá vé & phụ thu (GET / PUT /api/pricing, BR-02)
+else Quản trị viên chọn Cấu hình bảng giá vé & phụ thu (GET / PUT / POST /api/pricing, BR-02)
     A -> UI: Truy cập tab cấu hình giá vé & phụ thu
     activate UI
-    UI -> C: GET /api/pricing -> PUT /api/pricing/[type] & PUT /api/pricing/surcharges (kèm JWT ADMIN)
+    UI -> C: GET /api/pricing -> PUT /api/pricing/[type] & POST /api/pricing/surcharges (kèm JWT ADMIN)
     activate C
     C -> C: Xác thực requireAuth(['ADMIN'])
-    C -> DB: Cập nhật bảng giá vé (Vé Thường 100%, Vé Trẻ em 50%) & lưu vết AuditLog
+    C -> DB: Cập nhật bảng giá vé (Vé Thường 100%, Vé Trẻ em 50%) & cấu hình phụ thu
     activate DB
-    DB --> C: Xác nhận cập nhật giá vé & ghi AuditLog thành công
+    DB --> C: Xác nhận cập nhật bảng giá thành công
     deactivate DB
     C --> UI: 200 OK
     deactivate C

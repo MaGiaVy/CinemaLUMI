@@ -1,0 +1,2010 @@
+\chapter{THIẾT KẾ HỆ THỐNG}
+\section{Kiến trúc chương trình}
+Hệ thống LumiCinema được thiết kế theo kiến trúc phân tầng hiện đại (Layered Architecture trên nền Next.js 16 Full-stack App Router), tách biệt rõ trách nhiệm giữa tầng Giao diện (Presentation), tầng Nghiệp vụ \& API (Business \& Service Layer) và tầng Dữ liệu \& Tích hợp ngoài (Data \& Integration Layer).
+
+Cấu trúc chi tiết các tầng kiến trúc và công nghệ sử dụng tương ứng được tổng hợp trong Bảng 3.1.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{5.53cm}|>{\raggedright\arraybackslash}p{5.53cm}|}
+\caption{Kiến trúc phân tầng hệ thống LumiCinema} \\
+\hline
+\rowcolor{headerblue} \textbf{Tầng kiến trúc} & \textbf{Thành phần chính} & \textbf{Trách nhiệm đảm nhiệm} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Tầng kiến trúc} & \textbf{Thành phần chính} & \textbf{Trách nhiệm đảm nhiệm} \\ \hline
+\endhead
+1. Presentation Layer(Frontend Next.js + React 19) & Customer Pages (/movies, /seats, /checkout, /tickets), Staff POS (/staff, /staff/pos, /staff/combos), Admin Command Deck (/admin/*), Payment Gateway UI & Hiển thị giao diện người dùng, kiểm tra nhập liệu phía Client, quản lý đồng hồ giữ chỗ 10 phút, biểu đồ Streamgraph và gọi API bất đồng bộ. \\ \hline
+2. Middleware \& Auth Layer & NextAuth.js (JWT Session 24h), Next.js Edge Middleware RBAC & Bảo vệ các route phân quyền /admin/*, /staff/* và /api/*; xác thực phiên làm việc qua HttpOnly Cookie. \\ \hline
+3. Business \& Service Layer(API Routes \& lib/) & /api/seats/reserve, /api/combos/reserve, /api/payments/initiate, /api/payments/gateway-wallet, /api/tickets/[id]/cancel, /api/staff/*, /api/admin/* & Thực thi các quy tắc nghiệp vụ (BR-02..BR-10), giao dịch ACID chống đặt trùng ghế, kiểm tra số dư ví, tính toán doanh thu và kiểm duyệt dữ liệu bằng Zod. \\ \hline
+4. Data \& Integration Layer & Prisma ORM 6, PostgreSQL 16 (Docker lumicinema\_db), Nodemailer SMTP, ZaloPay/VNPay Mock Gateway & Lưu trữ dữ liệu quan hệ 12 bảng + 10 Enum, thực thi prisma.\$transaction, giải phóng ghế/combo hết hạn TTL và gửi email thông báo tự động. \\ \hline
+\end{longtable}
+}
+
+\section{Thiết kế Cơ sở dữ liệu (ERD \& RDM)}
+Cơ sở dữ liệu hệ thống sử dụng PostgreSQL 16 quản lý qua Prisma ORM, bao gồm 12 bảng dữ liệu chuẩn hóa 3NF, 10 kiểu liệt kê (Enum) và 15 khóa ngoại vật lý.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_073.png}
+\end{figure}
+Hình 3.1: Sơ đồ thực thể kết hợp (ERD) hệ thống LumiCinema
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_074.png}
+\end{figure}
+Hình 3.2: Mô hình dữ liệu quan hệ (RDM) hệ thống LumiCinema
+
+\subsection{Danh sách các kiểu liệt kê (Enum)}
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{11.20cm}|}
+\caption{Tổng hợp 10 kiểu liệt kê (Enum) trong PostgreSQL/Prisma} \\
+\hline
+\rowcolor{headerblue} \textbf{Tên Enum} & \textbf{Các giá trị hợp lệ} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Tên Enum} & \textbf{Các giá trị hợp lệ} \\ \hline
+\endhead
+Role & CUSTOMER, STAFF, ADMIN \\ \hline
+MovieStatus & SHOWING (Đang chiếu), UPCOMING (Sắp chiếu), ENDED (Đã ngừng chiếu) \\ \hline
+ScreeningStatus & UPCOMING, SHOWING, ENDED, CANCELLED \\ \hline
+SeatType & STANDARD (Ghế thường), VIP (Ghế VIP), COUPLE (Ghế đôi) \\ \hline
+SeatStatus & EMPTY, RESERVED, OCCUPIED \\ \hline
+DiscountType & Percentage (Giảm theo \%), FixedAmount (Giảm theo số tiền cố định VNĐ) \\ \hline
+PaymentMethod & VNPay, Momo, Cash, BankCard, ZaloPay \\ \hline
+PaymentStatus & Pending (Đang chờ thanh toán), Success (Thanh toán thành công), Failed (Thanh toán thất bại), Refunded (Đã hoàn tiền) \\ \hline
+TicketStatus & Valid (Vé hợp lệ), Used (Đã check-in / đã sử dụng), Cancelled (Vé đã hủy) \\ \hline
+ComboStatus & ACTIVE, INACTIVE \\ \hline
+\end{longtable}
+}
+
+\subsection{Mô tả chi tiết 12 bảng dữ liệu}
+\subsubsection*{Bảng User}
+Lưu thông tin tài khoản người dùng (Khách hàng, Nhân viên quầy, Admin) và thông tin xác thực.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{3.80cm}|>{\raggedright\arraybackslash}p{5.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endhead
+id & Int & @id @default(autoincrement()) @map("user\_id") & Khóa chính (PK), mã định danh người dùng tự tăng. \\ \hline
+email & String & @unique @db.VarChar(255) & Email đăng nhập duy nhất (Unique), tối đa 255 ký tự. \\ \hline
+password & String & @db.VarChar(255) & Mật khẩu đã băm bảo mật bằng thuật toán bcrypt. \\ \hline
+name & String & @db.VarChar(100) & Họ và tên hiển thị của người dùng. \\ \hline
+phone & String? & @db.VarChar(20) & Số điện thoại liên hệ của người dùng (Nullable). \\ \hline
+role & Role & @default(CUSTOMER) & Vai trò phân quyền (Enum Role: CUSTOMER, STAFF, ADMIN). \\ \hline
+createdAt & DateTime & @default(now()) @map("created\_at") & Thời điểm tạo tài khoản. \\ \hline
+updatedAt & DateTime & @updatedAt @map("updated\_at") & Thời điểm cập nhật thông tin gần nhất. \\ \hline
+\end{longtable}
+}
+
+\subsubsection*{Bảng Movie}
+Lưu danh mục các bộ phim được quản lý và công chiếu tại rạp LumiCinema.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{3.80cm}|>{\raggedright\arraybackslash}p{5.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endhead
+id & Int & @id @default(autoincrement()) @map("movie\_id") & Khóa chính (PK), mã định danh bộ phim. \\ \hline
+title & String & @db.VarChar(255) & Tên chính thức của bộ phim. \\ \hline
+slug & String? & @unique @db.VarChar(255) & Chuỗi định danh thân thiện trên URL (Unique, Nullable). \\ \hline
+description & String? & @db.Text & Mô tả nội dung tóm tắt của bộ phim. \\ \hline
+duration & Int & --- & Thời lượng phim tính bằng phút. \\ \hline
+releaseDate & DateTime & @map("release\_date") @db.Date & Ngày khởi chiếu. \\ \hline
+endDate & DateTime? & @map("end\_date") @db.Date & Ngày kết thúc chiếu dự kiến. \\ \hline
+ageRating & String? & @map("age\_rating") @db.VarChar(20) & Phân loại độ tuổi (P, C13, C16, C18/T18). \\ \hline
+poster & String & @db.VarChar(500) & Đường dẫn ảnh áp phích phim (/movies/*.jpg). \\ \hline
+trailer & String? & @db.VarChar(500) & Đường dẫn video giới thiệu phim. \\ \hline
+rating & Decimal & @default(0.0) @db.Decimal(3, 1) & Điểm đánh giá trung bình từ khán giả (thang 1.0--5.0). \\ \hline
+genre & String & @db.VarChar(100) & Thể loại phim (Hành động, Hoạt hình, Tâm lý...). \\ \hline
+director & String? & @db.VarChar(100) & Tên đạo diễn. \\ \hline
+cast & String? & @db.Text & Danh sách diễn viên chính. \\ \hline
+status & MovieStatus & @default(SHOWING) & Trạng thái chiếu (Enum MovieStatus: SHOWING, UPCOMING, ENDED). \\ \hline
+ticketPrice & Decimal & @default(120000) @map("ticket\_price") @db.Decimal(10, 2) & Giá vé gốc tham chiếu của phim (VNĐ). \\ \hline
+isDeleted & Boolean & @default(false) @map("is\_deleted") & Cờ xóa mềm phim nhằm bảo toàn lịch sử vé đã bán. \\ \hline
+createdAt & DateTime & @default(now()) @map("created\_at") & Thời điểm thêm phim. \\ \hline
+updatedAt & DateTime & @updatedAt @map("updated\_at") & Thời điểm cập nhật gần nhất. \\ \hline
+\end{longtable}
+}
+
+\subsubsection*{Bảng Screening}
+Lưu lịch suất chiếu của từng phim tại 5 phòng chiếu (Cinema 01--05).
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{3.80cm}|>{\raggedright\arraybackslash}p{5.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endhead
+id & Int & @id @default(autoincrement()) @map("screening\_id") & Khóa chính (PK), mã suất chiếu. \\ \hline
+movieId & Int & @map("movie\_id") & Khóa ngoại (FK $\rightarrow$ movies.movie\_id), liên kết phim được chiếu. \\ \hline
+room & String & @db.VarChar(50) & Tên phòng chiếu (Cinema 01 đến Cinema 05). \\ \hline
+roomNumber & Int? & @map("room\_number") & Số thứ tự phòng chiếu (1--5). \\ \hline
+startTime & DateTime & @map("start\_time") & Thời gian bắt đầu suất chiếu. \\ \hline
+endTime & DateTime & @map("end\_time") & Thời gian kết thúc suất chiếu (đã cộng 15 phút dọn phòng). \\ \hline
+date & DateTime & @db.Date & Ngày chiếu. \\ \hline
+price & Decimal & @db.Decimal(10, 2) & Giá vé chuẩn của suất chiếu (VNĐ). \\ \hline
+status & ScreeningStatus & @default(UPCOMING) & Trạng thái suất chiếu (Enum ScreeningStatus: UPCOMING, SHOWING, ENDED, CANCELLED). \\ \hline
+createdAt & DateTime & @default(now()) @map("created\_at") & Thời điểm tạo suất chiếu. \\ \hline
+updatedAt & DateTime & @updatedAt @map("updated\_at") & Thời điểm cập nhật suất chiếu. \\ \hline
+\end{longtable}
+}
+
+\subsubsection*{Bảng Seat}
+Lưu trạng thái 50 ghế ngồi (A1--E10) của từng suất chiếu để quản lý giữ chỗ 10 phút và đặt vé.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{3.80cm}|>{\raggedright\arraybackslash}p{5.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endhead
+id & Int & @id @default(autoincrement()) @map("seat\_id") & Khóa chính (PK), mã ghế suất chiếu. \\ \hline
+screeningId & Int? & @map("screening\_id") & Khóa ngoại (FK $\rightarrow$ screenings.screening\_id), suất chiếu sở hữu sơ đồ ghế. \\ \hline
+room & String? & @db.VarChar(50) & Tên phòng chiếu tương ứng. \\ \hline
+row & String & @db.VarChar(5) & Ký hiệu hàng ghế (A, B, C, D, E). \\ \hline
+number & Int & --- & Số thứ tự ghế trong hàng (1 đến 10). \\ \hline
+code & String & @db.VarChar(10) & Mã ghế hiển thị (A1..E10), duy nhất trong cùng suất chiếu. \\ \hline
+type & SeatType & @default(STANDARD) & Loại ghế (Enum SeatType: STANDARD). \\ \hline
+status & SeatStatus & @default(EMPTY) & Trạng thái ghế (Enum SeatStatus: EMPTY, RESERVED, OCCUPIED). \\ \hline
+reservedUntil & DateTime? & @map("reserved\_until") & Mốc thời gian hết hạn giữ ghế tạm thời (TTL 10 phút). \\ \hline
+createdAt & DateTime & @default(now()) @map("created\_at") & Thời điểm khởi tạo ghế. \\ \hline
+updatedAt & DateTime & @updatedAt @map("updated\_at") & Thời điểm cập nhật trạng thái ghế. \\ \hline
+\end{longtable}
+}
+
+\subsubsection*{Bảng Pricing}
+Lưu bảng cấu hình tỷ lệ phần trăm đơn giá vé theo đối tượng khách hàng.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{3.80cm}|>{\raggedright\arraybackslash}p{5.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endhead
+id & Int & @id @default(autoincrement()) @map("pricing\_id") & Khóa chính (PK), mã cấu hình giá. \\ \hline
+ticketType & String & @unique @map("ticket\_type") @db.VarChar(50) & Mã loại vé duy nhất (NORMAL, CHILD...). \\ \hline
+label & String & @db.VarChar(100) & Tên hiển thị loại vé (Vé Thường, Vé Trẻ em). \\ \hline
+percentage & Int & @default(100) & Tỷ lệ phần trăm áp dụng trên giá suất chiếu (100\%, 50\%). \\ \hline
+basePrice & Decimal & @map("base\_price") @db.Decimal(10, 2) & Giá vé gốc tham chiếu (VNĐ). \\ \hline
+description & String? & @db.Text & Mô tả điều kiện áp dụng loại vé. \\ \hline
+createdAt & DateTime & @default(now()) @map("created\_at") & Thời điểm tạo cấu hình. \\ \hline
+updatedAt & DateTime & @updatedAt @map("updated\_at") & Thời điểm chỉnh sửa gần nhất. \\ \hline
+\end{longtable}
+}
+
+\subsubsection*{Bảng Coupon}
+Lưu mã khuyến mãi do Admin phát hành và mã voucher bồi hoàn (50\% / 100\%) tự động cấp khi hủy vé.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{3.80cm}|>{\raggedright\arraybackslash}p{5.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endhead
+id & Int & @id @default(autoincrement()) @map("coupon\_id") & Khóa chính (PK), mã định danh voucher. \\ \hline
+code & String & @unique @db.VarChar(50) & Mã voucher duy nhất (Unique, ví dụ LUMI20, COMP50\_...). \\ \hline
+discountType & DiscountType & @map("discount\_type") & Loại giảm giá (Enum DiscountType: Percentage, FixedAmount). \\ \hline
+discountValue & Decimal & @map("discount\_value") @db.Decimal(10, 2) & Giá trị giảm (\% hoặc VNĐ). \\ \hline
+minAmount & Decimal & @default(0) @map("min\_amount") @db.Decimal(10, 2) & Giá trị đơn hàng tối thiểu để áp dụng. \\ \hline
+maxUsage & Int & @default(1) @map("max\_usage") & Tổng số lượt sử dụng tối đa. \\ \hline
+usedCount & Int & @default(0) @map("used\_count") & Số lượt đã được sử dụng. \\ \hline
+expiryDate & DateTime & @map("expiry\_date") @db.Date & Ngày hết hạn hiệu lực của voucher. \\ \hline
+applicableMovieId & Int? & @map("applicable\_movie\_id") & Khóa ngoại (FK $\rightarrow$ movies.movie\_id, Nullable), giới hạn phim áp dụng. \\ \hline
+userId & Int? & @map("user\_id") & Khóa ngoại (FK $\rightarrow$ users.user\_id, Nullable, onDelete: Cascade), chủ sở hữu voucher bồi hoàn cá nhân. \\ \hline
+createdAt & DateTime & @default(now()) @map("created\_at") & Thời điểm tạo voucher. \\ \hline
+updatedAt & DateTime & @updatedAt @map("updated\_at") & Thời điểm cập nhật voucher. \\ \hline
+\end{longtable}
+}
+
+\subsubsection*{Bảng Combo}
+Lưu danh mục gói bắp nước bán kèm vé hoặc bán trực tiếp tại quầy.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{3.80cm}|>{\raggedright\arraybackslash}p{5.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endhead
+id & Int & @id @default(autoincrement()) @map("combo\_id") & Khóa chính (PK), mã định danh combo. \\ \hline
+name & String & @db.VarChar(100) & Tên gói combo bắp nước. \\ \hline
+description & String? & @db.Text & Mô tả chi tiết thành phần của combo. \\ \hline
+price & Decimal & @db.Decimal(10, 2) & Đơn giá bán (VNĐ). \\ \hline
+image & String? & @db.VarChar(500) & Đường dẫn ảnh minh họa combo (/combos/*.jpg). \\ \hline
+stock & Int & @default(100) & Số lượng tồn kho hiện có. \\ \hline
+status & ComboStatus & @default(ACTIVE) & Trạng thái kinh doanh (Enum ComboStatus: ACTIVE, INACTIVE). \\ \hline
+reservedUntil & DateTime? & @map("reserved\_until") & Mốc thời gian giữ tồn kho gần nhất. \\ \hline
+createdAt & DateTime & @default(now()) @map("created\_at") & Thời điểm tạo combo. \\ \hline
+updatedAt & DateTime & @updatedAt @map("updated\_at") & Thời điểm cập nhật combo. \\ \hline
+\end{longtable}
+}
+
+\subsubsection*{Bảng ComboReservation}
+Lưu thông tin giữ tồn kho combo tạm thời trong phiên đặt vé 10 phút chống quá bán.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{3.80cm}|>{\raggedright\arraybackslash}p{5.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endhead
+id & Int & @id @default(autoincrement()) @map("reservation\_id") & Khóa chính (PK), mã phiếu giữ combo. \\ \hline
+comboId & Int & @map("combo\_id") & Khóa ngoại (FK $\rightarrow$ combos.combo\_id), gói combo đang được giữ. \\ \hline
+userId & Int? & @map("user\_id") & Khóa ngoại (FK $\rightarrow$ users.user\_id), khách hàng đang thực hiện giữ. \\ \hline
+quantity & Int & @default(1) & Số lượng combo được giữ tạm thời. \\ \hline
+status & String & @default("RESERVED") @db.VarChar(20) & Trạng thái phiếu giữ (RESERVED / CONFIRMED / RELEASED). \\ \hline
+reservedUntil & DateTime & @map("reserved\_until") & Mốc hết hạn giữ chỗ combo (10 phút). \\ \hline
+createdAt & DateTime & @default(now()) @map("created\_at") & Thời điểm khởi tạo phiếu giữ. \\ \hline
+updatedAt & DateTime & @updatedAt @map("updated\_at") & Thời điểm cập nhật. \\ \hline
+\end{longtable}
+}
+
+\subsubsection*{Bảng Payment}
+Lưu giao dịch thanh toán tổng cho cả vé và combo qua ZaloPay/VNPay Gateway hoặc tiền mặt tại quầy POS.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{3.80cm}|>{\raggedright\arraybackslash}p{5.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endhead
+id & Int & @id @default(autoincrement()) @map("payment\_id") & Khóa chính (PK), mã hóa đơn thanh toán. \\ \hline
+userId & Int & @map("user\_id") & Khóa ngoại (FK $\rightarrow$ users.user\_id, NOT NULL, onDelete: Restrict), khách hàng thực hiện giao dịch. \\ \hline
+screeningId & Int? & @map("screening\_id") & Mã suất chiếu tạm lưu trước khi phát hành vé. \\ \hline
+seatIds & Json? & @map("seat\_ids") & Danh sách ID ghế tạm lưu (JSON). \\ \hline
+couponCode & String? & @map("coupon\_code") @db.VarChar(50) & Mã voucher áp dụng cho hóa đơn (VARCHAR(50), tham chiếu logic tới coupons.code, tối đa 1 mã/đơn). \\ \hline
+ticketItems & Json? & @map("ticket\_items") & Chi tiết loại vé từng ghế tạm lưu (JSON). \\ \hline
+amount & Decimal & @db.Decimal(10, 2) & Tổng số tiền thực tế cần thanh toán (VNĐ). \\ \hline
+paymentMethod & PaymentMethod? & @map("payment\_method") & Phương thức thanh toán (Enum PaymentMethod: ZaloPay, VNPay, Cash...). \\ \hline
+transactionCode & String? & @map("transaction\_code") @db.VarChar(100) & Mã giao dịch đối soát duy nhất với cổng thanh toán / hóa đơn. \\ \hline
+status & PaymentStatus & @default(Pending) & Trạng thái giao dịch (Enum PaymentStatus: Pending, Success, Failed, Refunded). \\ \hline
+createdAt & DateTime & @default(now()) @map("created\_at") & Thời điểm khởi tạo giao dịch. \\ \hline
+updatedAt & DateTime & @updatedAt @map("updated\_at") & Thời điểm cập nhật trạng thái thanh toán. \\ \hline
+\end{longtable}
+}
+
+\subsubsection*{Bảng Ticket}
+Lưu thông tin từng vé xem phim cụ thể đã phát hành cho mỗi ghế ngồi.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{3.80cm}|>{\raggedright\arraybackslash}p{5.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endhead
+id & Int & @id @default(autoincrement()) @map("ticket\_id") & Khóa chính (PK), mã định danh vé (hiển thị \#LMC-xxxxxx). \\ \hline
+userId & Int & @map("user\_id") & Khóa ngoại (FK $\rightarrow$ users.user\_id, NOT NULL, onDelete: Restrict), chủ sở hữu vé. \\ \hline
+screeningId & Int? & @map("screening\_id") & Khóa ngoại (FK $\rightarrow$ screenings.screening\_id, Nullable, onDelete: SetNull), suất chiếu của vé. \\ \hline
+seatId & Int? & @map("seat\_id") & Khóa ngoại (FK $\rightarrow$ seats.seat\_id, Nullable, onDelete: SetNull), ghế ngồi gắn với vé. \\ \hline
+paymentId & Int & @map("payment\_id") & Khóa ngoại (FK $\rightarrow$ payments.payment\_id), hóa đơn thanh toán chứa vé. \\ \hline
+ticketType & String & @map("ticket\_type") @db.VarChar(50) & Loại vé áp dụng (Normal / Child). \\ \hline
+price & Decimal & @db.Decimal(10, 2) & Số tiền thực trả của vé (VNĐ). \\ \hline
+purchaseDate & DateTime & @default(now()) @map("purchase\_date") & Thời điểm xuất vé. \\ \hline
+status & TicketStatus & @default(Valid) & Trạng thái vé (Enum TicketStatus: Valid, Used, Cancelled). \\ \hline
+cancellationReason & String? & @map("cancellation\_reason") @db.Text & Lý do hủy vé / xử lý sự cố (nếu có). \\ \hline
+createdAt & DateTime & @default(now()) @map("created\_at") & Thời điểm tạo bản ghi vé. \\ \hline
+updatedAt & DateTime & @updatedAt @map("updated\_at") & Thời điểm cập nhật vé gần nhất. \\ \hline
+\end{longtable}
+}
+
+\subsubsection*{Bảng OrderCombo}
+Lưu chi tiết các gói combo bắp nước đã mua trong hóa đơn và trạng thái giao hàng tại quầy.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{3.80cm}|>{\raggedright\arraybackslash}p{5.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endhead
+id & Int & @id @default(autoincrement()) @map("order\_combo\_id") & Khóa chính (PK), mã chi tiết đơn combo. \\ \hline
+paymentId & Int & @map("payment\_id") & Khóa ngoại (FK $\rightarrow$ payments.payment\_id), hóa đơn thanh toán tương ứng. \\ \hline
+comboId & Int & @map("combo\_id") & Khóa ngoại (FK $\rightarrow$ combos.combo\_id), gói combo được mua. \\ \hline
+quantity & Int & --- & Số lượng đã mua. \\ \hline
+price & Decimal & @db.Decimal(10, 2) & Đơn giá tại thời điểm mua (VNĐ). \\ \hline
+isDelivered & Boolean & @default(false) @map("is\_delivered") & Cờ đánh dấu nhân viên đã giao bắp nước cho khách hay chưa. \\ \hline
+deliveredAt & DateTime? & @map("delivered\_at") & Thời điểm xác nhận đã giao combo tại quầy. \\ \hline
+createdAt & DateTime & @default(now()) @map("created\_at") & Thời điểm tạo đơn combo. \\ \hline
+updatedAt & DateTime & @updatedAt @map("updated\_at") & Thời điểm cập nhật. \\ \hline
+\end{longtable}
+}
+
+\subsubsection*{Bảng Review}
+Lưu đánh giá điểm sao và bình luận của khán giả về các bộ phim.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{3.80cm}|>{\raggedright\arraybackslash}p{5.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Tên cột} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc kỹ thuật} & \textbf{Diễn giải tiếng Việt} \\ \hline
+\endhead
+id & Int & @id @default(autoincrement()) @map("review\_id") & Khóa chính (PK), mã định danh đánh giá. \\ \hline
+userId & Int & @map("user\_id") & Khóa ngoại (FK $\rightarrow$ users.user\_id), người gửi đánh giá. \\ \hline
+movieId & Int & @map("movie\_id") & Khóa ngoại (FK $\rightarrow$ movies.movie\_id), bộ phim được đánh giá. \\ \hline
+rating & Int & --- & Số sao chấm điểm (từ 1 đến 5). \\ \hline
+comment & String? & @db.Text & Nội dung nhận xét chi tiết của khán giả. \\ \hline
+createdAt & DateTime & @default(now()) @map("created\_at") & Thời điểm đăng đánh giá. \\ \hline
+updatedAt & DateTime & @updatedAt @map("updated\_at") & Thời điểm chỉnh sửa đánh giá. \\ \hline
+\end{longtable}
+}
+
+\subsubsection*{Lưu ý thiết kế quan hệ tham chiếu và phân tách các lớp ngoài CSDL nội bộ}
+Toàn bộ 12 bảng vật lý trong PostgreSQL được kết nối chặt chẽ thông qua 15 khóa ngoại vật lý (PK $\rightarrow$ FK có ràng buộc ON DELETE) và 3 liên kết tham chiếu nghiệp vụ logic (coupons.code $\rightarrow$ payments.coupon\_code, screenings.screening\_id $\rightarrow$ payments.screening\_id, pricing.ticket\_type $\rightarrow$ tickets.ticket\_type). Hai cột JSON (payments.seat\_ids, payments.ticket\_items) đóng vai trò vùng đệm tạm (staging payload) khi giao dịch đang ở trạng thái Pending trước khi IPN tách thành các bản ghi vé chuẩn 3NF trong bảng tickets.
+
+Ngoài 12 bảng thực thể vật lý kể trên, trong Sơ đồ lớp (Mục 3.3) còn xuất hiện thêm hai lớp là ThirdPartyAccount (Lớp số 11) và AuditLog (Lớp số 17) nhằm mô hình hóa đầy đủ luồng nghiệp vụ hướng đối tượng, không nằm trong 12 bảng CSDL nội bộ vì hai lý do kiến trúc:
+
+\noindent\textbullet\ Lớp ThirdPartyAccount (Mô hình ví đối tác bên thứ ba --- In-Memory): Đại diện cho tài khoản ví điện tử thuộc hệ thống đối tác thanh toán (ZaloPay Sandbox và VNPAY-QR Mock). Theo tiêu chuẩn bảo mật thanh toán PCI-DSS và nguyên lý phân tách trách nhiệm, rạp chiếu phim không lưu số dư tài khoản hay thông tin thẻ khách hàng trong CSDL nội bộ. Dữ liệu này được quản lý độc lập dưới dạng in-memory bởi tầng dịch vụ tích hợp ThirdPartyWalletService phục vụ kiểm tra số dư, trừ tiền và hoàn tiền giả lập.
+
+\noindent\textbullet\ Lớp AuditLog (Đối tượng truyền tải dữ liệu \textless{}\textless{}DTO\textgreater{}\textgreater{}): Không phải là một bảng vật lý trong CSDL quan hệ mà là một Data Transfer Object (DTO) đóng gói thông tin nhật ký kiểm toán (mã nhân viên, lý do hủy, số tiền hoàn, thời gian xử lý) trả về trong HTTP JSON Response khi xử lý hủy vé sự cố. Toàn bộ lịch sử hủy vé thực tế đã được lưu vết bền vững trực tiếp trong bảng tickets (trường status, cancellation\_reason) và bảng payments.
+
+\section{Thiết kế lớp đối tượng (Class Diagram)}
+\subsection{Sơ đồ lớp tổng thể}
+Sơ đồ lớp đối tượng thể hiện cấu trúc kế thừa nhóm người dùng (User $\rightarrow$ Customer, Staff, Admin), các lớp thực thể nghiệp vụ và 5 lớp dịch vụ tích hợp (ZaloPayService, VNPayService, ThirdPartyWalletService, EmailService, SeatExpirationService).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_075.png}
+\end{figure}
+Hình 3.3: Sơ đồ lớp đối tượng (Class Diagram) hệ thống LumiCinema
+
+Để thuận tiện theo dõi chi tiết thuộc tính, phương thức và mối quan hệ giữa các lớp, sơ đồ lớp tổng thể được tách thành 4 sơ đồ lớp chi tiết theo từng cụm nghiệp vụ:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_076.png}
+  \caption*{\textit{Hình 3.3a: Sơ đồ lớp chi tiết - Cụm Người dùng, Phân quyền \& Đánh giá}}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_077.png}
+  \caption*{\textit{Hình 3.3b: Sơ đồ lớp chi tiết - Cụm Phim, Suất chiếu, Ghế \& Giá vé}}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_078.png}
+  \caption*{\textit{Hình 3.3c: Sơ đồ lớp chi tiết - Cụm Đặt vé, Combo, Voucher \& Thanh toán}}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_079.png}
+  \caption*{\textit{Hình 3.3d: Sơ đồ lớp chi tiết - Cụm Dịch vụ hạ tầng (Services)}}
+\end{figure}
+\subsection{Danh sách các lớp và Mô tả chi tiết từng lớp}
+Dưới đây là đặc tả đầy đủ thuộc tính và phương thức chính của toàn bộ 22 lớp trong hệ thống:
+
+\subsubsection*{1. Lớp User}
+Lớp cha đại diện cho mọi người dùng đăng nhập hệ thống (Khách hàng, Nhân viên, Admin).
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+id & Int \\ \hline
+email & String \\ \hline
+password & String \\ \hline
+name & String \\ \hline
+phone & String \\ \hline
+role & Role \\ \hline
+createdAt & DateTime \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ register(email: String, password: String, name: String, phone: String): Boolean
+
+\noindent\textbullet\ login(email: String, password: String): String
+
+\noindent\textbullet\ updateProfile(name: String, phone: String): Boolean
+
+\noindent\textbullet\ changePassword(oldPass: String, newPass: String): Boolean
+
+\subsubsection*{2. Lớp Customer}
+Lớp người dùng Khách hàng kế thừa từ User, thực hiện đặt vé, chọn combo, áp voucher, hủy vé và đánh giá phim.
+
+Thuộc tính: Kế thừa toàn bộ thuộc tính từ lớp cha trừu tượng User.
+
+Phương thức chính:
+
+\noindent\textbullet\ bookTicket(screeningId: Int, seatIds: List\textless{}Int\textgreater{}, couponCode: String): Payment
+
+\noindent\textbullet\ selectCombo(comboId: Int, quantity: Int): Void
+
+\noindent\textbullet\ applyCoupon(code: String): Decimal
+
+\noindent\textbullet\ cancelTicket(ticketId: Int, reason: String): Boolean
+
+\noindent\textbullet\ writeReview(movieId: Int, rating: Int, comment: String): Review
+
+\subsubsection*{3. Lớp Staff}
+Lớp người dùng Nhân viên quầy kế thừa từ User, thực hiện bán vé/combo POS, soát vé QR và giao combo.
+
+Thuộc tính: Kế thừa toàn bộ thuộc tính từ lớp cha trừu tượng User.
+
+Phương thức chính:
+
+\noindent\textbullet\ sellTicketAtPOS(screeningId: Int, seatIds: List\textless{}Int\textgreater{}, method: PaymentMethod): Payment
+
+\noindent\textbullet\ sellComboAtPOS(comboId: Int, quantity: Int, method: PaymentMethod): Payment
+
+\noindent\textbullet\ checkInTicket(ticketCode: String): Boolean
+
+\noindent\textbullet\ deliverCombo(orderComboId: Int): Void
+
+\subsubsection*{4. Lớp Admin}
+Lớp người dùng Quản trị viên kế thừa từ User, quản lý phim, suất chiếu, combo, voucher và xem báo cáo.
+
+Thuộc tính: Kế thừa toàn bộ thuộc tính từ lớp cha trừu tượng User.
+
+Phương thức chính:
+
+\noindent\textbullet\ createMovie(movieData: Movie): Movie
+
+\noindent\textbullet\ scheduleScreening(screeningData: Screening): Screening
+
+\noindent\textbullet\ manageCombo(comboData: Combo): Combo
+
+\noindent\textbullet\ issueCoupon(couponData: Coupon): Coupon
+
+\noindent\textbullet\ viewReports(from: Date, to: Date): ReportData
+
+\subsubsection*{5. Lớp Movie}
+Thực thể Phim chứa thông tin mô tả, thời lượng, phân loại độ tuổi, poster, đánh giá trung bình và trạng thái chiếu.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+id & Int \\ \hline
+title & String \\ \hline
+slug & String \\ \hline
+description & String \\ \hline
+duration & Int \\ \hline
+releaseDate & Date \\ \hline
+endDate & Date \\ \hline
+ageRating & String \\ \hline
+poster & String \\ \hline
+trailer & String \\ \hline
+genre & String \\ \hline
+director & String \\ \hline
+cast & String \\ \hline
+rating & Decimal \\ \hline
+status & MovieStatus \\ \hline
+ticketPrice & Decimal \\ \hline
+isDeleted & Boolean \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ getActiveScreenings(): List\textless{}Screening\textgreater{}
+
+\noindent\textbullet\ calculateAverageRating(): Decimal
+
+\noindent\textbullet\ updateStatus(newStatus: MovieStatus): Void
+
+\noindent\textbullet\ softDelete(): Void
+
+\subsubsection*{6. Lớp Screening}
+Thực thể Suất chiếu gắn một bộ phim với một phòng chiếu (Cinema 01--05) trong khung giờ cụ thể.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+id & Int \\ \hline
+room & String \\ \hline
+roomNumber & Int \\ \hline
+startTime & DateTime \\ \hline
+endTime & DateTime \\ \hline
+date & Date \\ \hline
+price & Decimal \\ \hline
+status & ScreeningStatus \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ checkRoomConflict(startTime: DateTime, endTime: DateTime, roomNumber: Int): Boolean
+
+\noindent\textbullet\ generateSeats(): Void
+
+\noindent\textbullet\ cancelScreening(reason: String): Boolean
+
+\subsubsection*{7. Lớp Seat}
+Thực thể Ghế ngồi trong một suất chiếu (50 ghế đánh số A1--E10), lưu trạng thái EMPTY / RESERVED / OCCUPIED và thời hạn giữ chỗ.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+id & Int \\ \hline
+room & String \\ \hline
+row & String \\ \hline
+number & Int \\ \hline
+code & String \\ \hline
+type & SeatType \\ \hline
+status & SeatStatus \\ \hline
+reservedUntil & DateTime \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ holdSeat(durationMinutes: Int): Boolean
+
+\noindent\textbullet\ releaseSeat(): Void
+
+\noindent\textbullet\ markAsOccupied(): Void
+
+\subsubsection*{8. Lớp Pricing}
+Thực thể Cấu hình giá vé quy định tỷ lệ phần trăm theo đối tượng (Vé Thường 100\%, Vé Trẻ em 50\%).
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+id & Int \\ \hline
+ticketType & String \\ \hline
+label & String \\ \hline
+percentage & Int \\ \hline
+basePrice & Decimal \\ \hline
+description & String \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ calculateFinalPrice(basePrice: Decimal, seatType: SeatType): Decimal
+
+\subsubsection*{9. Lớp Ticket}
+Thực thể Vé xem phim được phát hành cho từng ghế sau khi thanh toán thành công, hỗ trợ check-in và hủy bồi hoàn.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+id & Int \\ \hline
+ticketType & String \\ \hline
+price & Decimal \\ \hline
+purchaseDate & DateTime \\ \hline
+status & TicketStatus \\ \hline
+cancellationReason & String \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ generateQRCode(): String
+
+\noindent\textbullet\ checkIn(): Boolean
+
+\noindent\textbullet\ cancelTicket(reason: String): Boolean
+
+\noindent\textbullet\ cancelByCustomer(): Coupon
+
+\noindent\textbullet\ cancelByIncident(reason: String): Void
+
+\subsubsection*{10. Lớp Payment}
+Thực thể Thanh toán lưu tổng tiền, phương thức thanh toán, mã giao dịch và snapshot chi tiết đơn đặt vé.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+id & Int \\ \hline
+amount & Decimal \\ \hline
+paymentMethod & PaymentMethod \\ \hline
+transactionCode & String \\ \hline
+status & PaymentStatus \\ \hline
+screeningId & Int? \\ \hline
+seatIds & Json? \\ \hline
+couponCode & String? \\ \hline
+ticketItems & Json? \\ \hline
+createdAt & DateTime \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ calculateTotal(tickets: List\textless{}Ticket\textgreater{}, combos: List\textless{}OrderCombo\textgreater{}, coupon: Coupon): Decimal
+
+\noindent\textbullet\ createPaymentUrl(gateway: PaymentMethod): String
+
+\noindent\textbullet\ processIPNCallback(data: Map\textless{}String, String\textgreater{}): Boolean
+
+\noindent\textbullet\ issueRefund(amount: Decimal, method: PaymentMethod): Boolean
+
+\subsubsection*{11. Lớp ThirdPartyAccount}
+Thực thể Tài khoản ví bên thứ 3 (ZaloPay / VNPay Sandbox) dùng để kiểm tra số dư, nạp tiền và hoàn tiền tự động.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+id & Int \\ \hline
+provider & String \\ \hline
+accountNumber & String \\ \hline
+accountName & String \\ \hline
+balance & Decimal \\ \hline
+updatedAt & DateTime \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+(Mô hình dữ liệu in-memory của ví đối tác thanh toán, quản lý bởi ThirdPartyWalletService, không lưu bảng CSDL nội bộ)
+
+\subsubsection*{12. Lớp Coupon}
+Thực thể Mã giảm giá / Voucher (bao gồm mã khuyến mãi Admin tạo và mã bồi hoàn 50\%/100\% tự động).
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+id & Int \\ \hline
+code & String \\ \hline
+discountType & DiscountType \\ \hline
+discountValue & Decimal \\ \hline
+minAmount & Decimal \\ \hline
+maxUsage & Int \\ \hline
+usedCount & Int \\ \hline
+expiryDate & Date \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ validateCoupon(orderAmount: Decimal, movieId: Int): Boolean
+
+\noindent\textbullet\ calculateDiscount(ticketAmount: Decimal): Decimal
+
+\noindent\textbullet\ markAsUsed(): Void
+
+\subsubsection*{13. Lớp Combo}
+Thực thể Gói bắp nước bán kèm hoặc bán tại quầy, quản lý đơn giá, hình ảnh và số lượng tồn kho.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+id & Int \\ \hline
+name & String \\ \hline
+description & String \\ \hline
+price & Decimal \\ \hline
+stock & Int \\ \hline
+status & ComboStatus \\ \hline
+image & String \\ \hline
+reservedUntil & DateTime \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ checkStockAvailability(quantity: Int): Boolean
+
+\noindent\textbullet\ deductStock(quantity: Int): Void
+
+\noindent\textbullet\ restock(quantity: Int): Void
+
+\subsubsection*{14. Lớp OrderCombo}
+Thực thể Chi tiết đơn bắp nước thuộc một giao dịch Payment, theo dõi trạng thái đã giao (isDelivered).
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+id & Int \\ \hline
+quantity & Int \\ \hline
+price & Decimal \\ \hline
+isDelivered & Boolean \\ \hline
+deliveredAt & DateTime \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ markAsDelivered(): Void
+
+\noindent\textbullet\ getSubtotal(): Decimal
+
+\subsubsection*{15. Lớp ComboReservation}
+Thực thể Giữ chỗ tồn kho Combo tạm thời (TTL 10 phút) chống bán vượt tồn kho khi nhiều người đặt cùng lúc.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+id & Int \\ \hline
+quantity & Int \\ \hline
+status & String \\ \hline
+reservedUntil & DateTime \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ checkExpiry(): Boolean
+
+\noindent\textbullet\ release(): Void
+
+\subsubsection*{16. Lớp Review}
+Thực thể Đánh giá \& Bình luận phim (1--5 sao) do khách hàng gửi.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+id & Int \\ \hline
+rating & Int \\ \hline
+comment & String \\ \hline
+createdAt & DateTime \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ createReview(userId: Int, movieId: Int, rating: Int, comment: String): Boolean
+
+\noindent\textbullet\ hideReview(): Void
+
+\subsubsection*{17. Lớp AuditLog}
+Thực thể Nhật ký kiểm toán ghi nhận các thao tác nhạy cảm (đăng xuất, hủy vé sự cố, hoàn tiền, hủy suất chiếu).
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+id & Int \\ \hline
+actorId & Int \\ \hline
+action & String \\ \hline
+targetEntity & String \\ \hline
+targetId & Int \\ \hline
+metadata & String \\ \hline
+createdAt & DateTime \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ recordLog(actorId: Int, action: String, targetEntity: String, targetId: Int, metadata: String): Void
+
+\subsubsection*{18. Lớp ZaloPayService}
+Lớp dịch vụ tích hợp cổng ZaloPay Gateway: sinh mã giao dịch, ký MAC HMAC-SHA256 và xác thực callback.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+appId & String \\ \hline
+key1 & String \\ \hline
+key2 & String \\ \hline
+endpoint & String \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ generateZaloPayTransId(): String
+
+\noindent\textbullet\ calculateZaloPayOrderMac(data: String): String
+
+\noindent\textbullet\ createZaloPayOrder(payment: Payment): ZaloOrderResponse
+
+\noindent\textbullet\ verifyZaloPayCallback(data: String, receivedMac: String): Boolean
+
+\subsubsection*{19. Lớp VNPayService}
+Lớp dịch vụ tích hợp cổng VNPay Gateway: ký tham số thanh toán và kiểm tra chữ ký phản hồi.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+tmnCode & String \\ \hline
+hashSecret & String \\ \hline
+paymentUrl & String \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ signVnpayParams(params: Map\textless{}String, String\textgreater{}): String
+
+\noindent\textbullet\ verifyVnpaySignature(queryParams: Map\textless{}String, String\textgreater{}): Boolean
+
+\subsubsection*{20. Lớp ThirdPartyWalletService}
+Lớp dịch vụ quản lý ví ZaloPay/VNPay bên thứ 3: truy vấn số dư, nạp tiền, trừ tiền và hoàn tiền.
+
+Thuộc tính: Lớp dịch vụ không lưu trạng thái (Stateless Service).
+
+Phương thức chính:
+
+\noindent\textbullet\ getThirdPartyAccounts(provider: String): List\textless{}ThirdPartyAccount\textgreater{}
+
+\noindent\textbullet\ topupThirdPartyAccount(accountId: Int, amount: Decimal): ThirdPartyAccount
+
+\noindent\textbullet\ resetThirdPartyAccount(accountId: Int): ThirdPartyAccount
+
+\noindent\textbullet\ debitThirdPartyAccountIfSufficient(accountId: Int, amount: Decimal): Boolean
+
+\noindent\textbullet\ refundThirdPartyAccount(accountId: Int, amount: Decimal): ThirdPartyAccount
+
+\subsubsection*{21. Lớp EmailService}
+Lớp dịch vụ gửi email qua Nodemailer SMTP (xác nhận vé, cấp voucher bồi hoàn, xác nhận hoàn tiền mặt).
+
+Thuộc tính: Lớp dịch vụ không lưu trạng thái (Stateless Service).
+
+Phương thức chính:
+
+\noindent\textbullet\ sendTicketConfirmation(to: String, payment: Payment, tickets: List\textless{}Ticket\textgreater{}): Void
+
+\noindent\textbullet\ sendVoucherIssued(to: String, coupon: Coupon): Void
+
+\noindent\textbullet\ sendTicketCancelledCashRefund(to: String, ticket: Ticket, reason: String): Void
+
+\subsubsection*{22. Lớp SeatExpirationService}
+Lớp dịch vụ quản lý khóa giữ ghế đồng thời và giải phóng ghế/combo hết hạn giữ chỗ 10 phút.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.00cm}|>{\raggedright\arraybackslash}p{10.80cm}|}
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} \\ \hline
+\endhead
+holdDurationMinutes & Int \\ \hline
+\end{longtable}
+}
+
+Phương thức chính:
+
+\noindent\textbullet\ releaseExpiredSeatsAndCombos(screeningId: Int): Int
+
+\noindent\textbullet\ reserveSeatsAtomic(screeningId: Int, seatIds: List\textless{}Int\textgreater{}): Boolean
+
+\section{Thiết kế giao diện người dùng (UI)}
+Phần này trình bày 22 giao diện màn hình chính của cả 3 vai trò (Khách hàng, Nhân viên quầy, Admin), kèm theo bảng Mô tả thành phần và bảng Biến cố xử lý tương ứng cho từng màn hình:
+
+\subsection{Giao diện Trang chủ LumiCinema}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_080.png}
+\end{figure}
+Hình 3.4: Giao diện Trang chủ LumiCinema (/)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & navMain & Navbar & Thanh điều hướng chính (Trang chủ, Lịch chiếu, Vé của tôi) & Các route công khai & Trang chủ & Hiển thị thêm nút Quầy/Quản trị theo Role \\ \hline
+2 & btnBookHero & Button & Nút Đặt Vé Không Gian trên Banner phim nổi bật & Click & --- & Chuyển sang trang chi tiết / chọn suất \\ \hline
+3 & btnDetailHero & Button & Nút Chi Tiết Phim xem mô tả \& đánh giá & Click & --- & Mở /movies/\{id\} \\ \hline
+4 & cboQuickMovie & Select & Chọn nhanh bộ phim muốn đặt vé & Danh sách phim SHOWING & Phim đầu tiên & Chỉ chọn 1 phim \\ \hline
+5 & cboQuickDate & Select & Chọn nhanh ngày chiếu tương ứng với phim & Các ngày có suất chiếu & Chưa chọn & Tự cập nhật khi đổi phim \\ \hline
+6 & cboQuickScreening & Select & Chọn nhanh khung giờ \& phòng chiếu & Các suất chiếu hợp lệ & Chưa chọn & Cinema 01--05 \\ \hline
+7 & btnQuickBuy & Button & Nút Mua Vé Nhanh -\textgreater{} đi thẳng tới sơ đồ ghế & Click & --- & Điều hướng sang /screenings/\{id\}/seats \\ \hline
+8 & btnLoginNav / btnSignupNav & Button & Mở màn hình Đăng nhập / Đăng ký & Click & --- & Ẩn khi đã đăng nhập \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Chọn phim ở Buồng lái đặt vé nhanh & Hệ thống nạp danh sách ngày chiếu và suất chiếu khả dụng tương ứng. \\ \hline
+2 & Nhấn "Đặt Vé Không Gian" hoặc "Mua Vé Nhanh -\textgreater{}" & Hệ thống điều hướng đến trang chi tiết phim hoặc thẳng sơ đồ chọn ghế. \\ \hline
+3 & Nhấn "Đăng nhập" / "Đăng ký" & Hệ thống chuyển sang trang xác thực /login hoặc /signup. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Đăng nhập}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_081.png}
+\end{figure}
+Hình 3.5: Giao diện Đăng nhập (/login)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & grpQuickDemo & ButtonGroup & Nút điền nhanh tài khoản phân quyền mẫu để kiểm thử & Admin / Staff / Customer & --- & Tự điền Email \& Mật khẩu vào form \\ \hline
+2 & txtEmail & Input (Email) & Ô nhập địa chỉ email đăng nhập & Chuỗi định dạng email & Rỗng & Bắt buộc nhập \\ \hline
+3 & txtPassword & Input (Password) & Ô nhập mật khẩu tài khoản & Chuỗi ký tự (\textgreater{}= 6 ký tự) & Rỗng & Có nút bật/tắt ẩn hiện mật khẩu \\ \hline
+4 & btnDangNhap & Button & Xác nhận gửi thông tin đăng nhập & Click / Submit & --- & Gọi NextAuth signIn('credentials') \\ \hline
+5 & lnkSignUp & Link & Chuyển sang trang Đăng ký tài khoản mới & Click & --- & Điều hướng tới /signup \\ \hline
+6 & lnkBackHome & Link & Quay lại Trang chủ & Click & --- & Điều hướng tới / \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Nhấn nút điền nhanh phân quyền & Hệ thống tự động điền Email và Mật khẩu tương ứng vào ô nhập. \\ \hline
+2 & Nhấn biểu tượng con mắt ở ô mật khẩu & Hệ thống chuyển đổi hiển thị/che giấu mật khẩu đã nhập. \\ \hline
+3 & Nhấn "Đăng nhập" & Hệ thống xác thực Credentials qua PostgreSQL/bcrypt và chuyển hướng đúng không gian theo Role (Admin / Staff / Customer). \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Đăng ký tài khoản}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_082.png}
+\end{figure}
+Hình 3.6: Giao diện Đăng ký tài khoản (/signup)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & txtFullName & Input (Text) & Ô nhập họ và tên khách hàng & Chuỗi ký tự khác rỗng & Rỗng & Bắt buộc nhập \\ \hline
+2 & txtEmail & Input (Email) & Ô nhập email đăng ký (duy nhất) & Chuỗi định dạng email & Rỗng & Kiểm tra trùng lặp trong DB \\ \hline
+3 & txtPhone & Input (Tel) & Ô nhập số điện thoại liên hệ & Chuỗi số điện thoại VN & Rỗng & Tùy chọn / phục vụ tra cứu tại quầy \\ \hline
+4 & txtPassword & Input (Password) & Ô nhập mật khẩu bảo vệ & Chuỗi \textgreater{}= 6 ký tự & Rỗng & Được băm bcrypt khi lưu \\ \hline
+5 & txtConfirm & Input (Password) & Ô nhập lại mật khẩu để xác nhận & Khớp với txtPassword & Rỗng & Kiểm tra trùng khớp phía Client \\ \hline
+6 & chkAgreed & Checkbox & Xác nhận đồng ý Điều khoản \& Chính sách bảo mật & true / false & false & Phải tích chọn mới cho phép đăng ký \\ \hline
+7 & btnSubmit & Button & Gửi yêu cầu tạo tài khoản mới & Click / Submit & --- & Gọi POST /api/auth/signup \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Nhập thông tin và nhấn "Đăng ký tài khoản" & Hệ thống kiểm tra ràng buộc (độ dài mật khẩu \textgreater{}= 6, trùng khớp, tích điều khoản) rồi gọi API tạo tài khoản. \\ \hline
+2 & Email đã tồn tại hoặc dữ liệu không hợp lệ & Hệ thống hiển thị Toast cảnh báo lỗi cụ thể. \\ \hline
+3 & Đăng ký thành công & Hệ thống hiển thị Toast thông báo và tự động chuyển hướng sang /login sau 1.5 giây. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Chi tiết phim và Chọn suất chiếu}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_083.png}
+\end{figure}
+Hình 3.7: Giao diện Chi tiết phim \& Lịch suất chiếu (/movies/[id])
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & imgPoster & Image & Áp phích và phân loại độ tuổi của phim (P, C13, C16, C18) & Đường dẫn ảnh poster & --- & Hiển thị nhãn độ tuổi \\ \hline
+2 & lblMovieMeta & Text / Badge & Hiển thị tên phim, thể loại, điểm sao trung bình, thời lượng, đạo diễn & Chỉ đọc & --- & Đồng bộ từ bảng movies \& reviews \\ \hline
+3 & btnDateTabs & ButtonGroup & Các nút chọn ngày chiếu có suất khả dụng & Danh sách ngày chiếu & Ngày gần nhất & Lọc khung giờ theo ngày \\ \hline
+4 & cardScreenings & CardGrid & Danh sách khung giờ suất chiếu, phòng chiếu (Cinema 01--05) và giá vé & Các suất chưa kết thúc & --- & Click để vào chọn ghế \\ \hline
+5 & pnlReviews & Section & Khu vực chấm điểm 1--5 sao, nhập bình luận và xem đánh giá khán giả & 1--5 sao + text & --- & Gọi POST /api/reviews \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Chọn ngày chiếu khác trên thanh ngày & Hệ thống lọc lại danh sách khung giờ suất chiếu tương ứng của ngày đó. \\ \hline
+2 & Nhấn vào một thẻ suất chiếu & Hệ thống chuyển hướng sang màn hình sơ đồ 50 ghế /screenings/\{id\}/seats. \\ \hline
+3 & Gửi đánh giá 1--5 sao + bình luận & Hệ thống lưu nhận xét vào bảng reviews và cập nhật điểm trung bình của phim. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Chọn ghế và Giữ chỗ 10 phút}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_084.png}
+\end{figure}
+Hình 3.8: Giao diện Chọn ghế phòng chiếu A1--E10 (/screenings/[id]/seats)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & tmrCountdown & CountdownTimer & Đồng hồ đếm ngược thời gian giữ chỗ tối đa 10 phút & 10:00 $\rightarrow$ 00:00 & 10:00 & Tự nhả ghế khi hết giờ \\ \hline
+2 & gridSeatMap & SeatMap (50 nút) & Sơ đồ 50 ghế cố định đánh số hàng A--E, cột 1--10 & EMPTY / RESERVED / OCCUPIED & Trạng thái DB & Tối đa 8 ghế/đơn hàng \\ \hline
+3 & tglTicketType & ButtonGroup & Chuyển loại vé cho từng ghế (Người lớn 100\% / Trẻ em 50\%) & NORMAL / CHILD & NORMAL & Tự khóa Vé Trẻ em nếu phim C18/T18 \\ \hline
+4 & pnlSummary & SummaryBox & Hiển thị danh sách ghế đã chọn, số lượng từng loại vé và tạm tính & Chỉ đọc & 0 đ & Cập nhật tức thì khi chọn ghế \\ \hline
+5 & btnContinue & Button & Nút "Tiếp tục chọn loại vé / combo -\textgreater{}" & Click (khi \textgreater{}= 1 ghế) & Disabled khi 0 ghế & Gọi POST /api/seats/reserve khóa ghế 10p \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Nhấp chọn / bỏ chọn ghế trống & Hệ thống cập nhật danh sách ghế đã chọn (tối đa 8 ghế) và tính lại tạm tính. \\ \hline
+2 & Chuyển đổi loại vé Người lớn / Trẻ em & Hệ thống tính lại đơn giá (100\% hoặc 50\%) trừ trường hợp phim C18 khóa vé trẻ em. \\ \hline
+3 & Nhấn Tiếp tục & Hệ thống gọi transaction khóa giữ ghế 10 phút trong DB và chuyển sang bước Chọn Combo. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Chọn Combo bắp nước}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_085.png}
+\end{figure}
+Hình 3.9: Giao diện Chọn Combo bắp nước (/screenings/[id]/checkout/combo)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & stpBooking & Stepper & Thanh tiến trình 3 bước (Chọn ghế $\rightarrow$ Combo bắp nước $\rightarrow$ Thanh toán \& Vé) & Bước 1--3 & Bước 2 & Hiển thị kèm đồng hồ giữ vé \\ \hline
+2 & lstComboCards & CardGrid & Danh sách gói Combo kèm ảnh thật (/combos/*.jpg), mô tả và đơn giá & Combo ACTIVE còn hàng & --- & 4 gói combo chính thức \\ \hline
+3 & btnQtyMinus / btnQtyPlus & Button (+/-) & Tăng giảm số lượng đặt cho từng gói Combo & 0 $\rightarrow$ tồn kho khả dụng & 0 & Không vượt quá stock hiện có \\ \hline
+4 & lnkSkipCombo & Link / Button & Nút "Bỏ qua bước này -\textgreater{}" đi thẳng tới Thanh toán & Click & --- & Chuyển sang Checkout chỉ tính tiền vé \\ \hline
+5 & btnProceedPay & Button & Giữ tồn kho Combo 10 phút và sang màn hình Checkout & Click & --- & Gọi POST /api/combos/reserve \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Nhấn nút + / - trên thẻ Combo & Hệ thống cập nhật số lượng và tổng tiền bắp nước tạm tính ở cột phải. \\ \hline
+2 & Nhấn "Tiếp tục sang thanh toán" & Hệ thống gọi API giữ chỗ tồn kho combo trong 10 phút rồi chuyển sang /checkout. \\ \hline
+3 & Nhấn "Bỏ qua bước này" & Hệ thống chuyển sang /checkout với danh sách combo rỗng. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Thanh toán đơn đặt vé (Checkout)}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_086.png}
+\end{figure}
+Hình 3.10: Giao diện Thanh toán Checkout (/screenings/[id]/checkout)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & txtCouponCode & Input (Text) & Ô nhập mã giảm giá / voucher bồi hoàn (VD: LUMI20, COMP50\_...) & Tối đa 50 ký tự, in hoa & Rỗng & Tối đa 1 mã/đơn \\ \hline
+2 & btnApplyCoupon & Button & Nút "Áp dụng" kiểm tra và trừ tiền mã Voucher & Click & --- & Gọi /api/coupons/validate \\ \hline
+3 & radPaymentMethod & RadioGroup & Chọn cổng thanh toán trực tuyến & ZaloPay (Sandbox) / VNPAY-QR & zalopay & Đồng bộ đúng 2 cổng Gateway \\ \hline
+4 & pnlOrderSummary & SummaryCard & Hiển thị phim, suất chiếu, ghế, combo, tiền giảm và tổng thanh toán & Chỉ đọc & --- & Cố định bên phải \\ \hline
+5 & btnConfirmPay & Button & Nút "Xác nhận thanh toán" khởi tạo giao dịch & Click & --- & Gọi POST /api/payments/initiate \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Nhập mã Voucher và bấm "Áp dụng" & Hệ thống kiểm tra hạn, lượt dùng, đơn tối thiểu và cập nhật số tiền sau giảm. \\ \hline
+2 & Chọn cổng ZaloPay hoặc VNPAY-QR & Hệ thống đánh dấu phương thức thanh toán tương ứng để định tuyến Gateway. \\ \hline
+3 & Nhấn "Xác nhận thanh toán" & Hệ thống tạo bản ghi Payment (Pending) và chuyển hướng sang /payments/zalopay-mock hoặc /payments/vnpay-mock. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Cổng thanh toán ZaloPay Gateway}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_087.png}
+\end{figure}
+Hình 3.11: Giao diện Cổng thanh toán nội bộ ZaloPay (/payments/zalopay-mock)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & tmrHold & Badge / Timer & Hiển thị thời gian giữ ghế đơn hàng còn lại & 10:00 $\rightarrow$ 00:00 & --- & Đồng bộ reservedUntil \\ \hline
+2 & pnlOrderMeta & InfoBox & Hiển thị đơn vị thụ hưởng, mã đơn, mã giao dịch và tổng thanh toán & Chỉ đọc & --- & --- \\ \hline
+3 & qrZaloPay & QRCodeSVG & Mã QR thanh toán động tự điền số tiền hóa đơn & Chuỗi giao dịch & --- & --- \\ \hline
+4 & lstWallets & AccountList & Danh sách 3 tài khoản ví ZaloPay bên thứ 3 kèm số dư khả dụng & Ví Liên kết / Starter / Priority & Ví Liên kết & Cảnh báo màu đỏ nếu thiếu tiền \\ \hline
+5 & btnTopup & Button & Nạp thêm tiền vào ví đang chọn để kiểm thử thanh toán & Click & --- & Gọi action topup / reset \\ \hline
+6 & btnPayNow & Button & Xác nhận trừ số dư ví và hoàn tất xuất vé & Click & --- & Kiểm tra số dư ACID \& gửi email vé \\ \hline
+7 & btnCancelHold & Button & Hủy giao dịch và giải phóng ghế về EMPTY ngay lập tức & Click & --- & Hoàn lại nếu cần \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Chọn ví có số dư nhỏ hơn tổng thanh toán & Hệ thống cảnh báo "Không đủ tiền" kèm số tiền còn thiếu và gợi ý nút Nạp ngay. \\ \hline
+2 & Nhấn "Nạp thêm tiền vào ví" & Hệ thống cộng tiền vào ví mô phỏng đối tác (ThirdPartyWalletService in-memory) và cho phép thanh toán. \\ \hline
+3 & Nhấn "Xác nhận Thanh Toán" & Hệ thống trừ tiền ví, phát hành Ticket (Valid), chuyển ghế sang OCCUPIED, gửi email xác nhận và chuyển sang trang Thành công. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Cổng thanh toán VNPay Gateway}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_088.png}
+\end{figure}
+Hình 3.12: Giao diện Cổng thanh toán nội bộ VNPAY-QR (/payments/vnpay-mock)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & tmrHold & Badge / Timer & Đồng hồ đếm ngược thời hạn giữ ghế 10 phút & 10:00 $\rightarrow$ 00:00 & --- & Ngăn thanh toán khi hết hạn \\ \hline
+2 & qrVnpay & QRCodeSVG & Mã QR chuẩn VNPAY-QR cho đơn hàng hiện tại & Chuỗi thanh toán VNPAY & --- & Tự điền số tiền cần trả \\ \hline
+3 & lstBankWallets & AccountList & Danh sách 3 tài khoản ngân hàng liên kết VNPay (Vietcombank, MB Bank, Techcombank) & Tài khoản bên thứ 3 & Vietcombank & Có nút Đặt lại số dư \& Nạp thêm \\ \hline
+4 & btnConfirmPay & Button & Xác nhận trừ tiền ngân hàng và kích hoạt callback VNPay IPN & Click & --- & Trừ ví, trừ tồn kho combo, xuất vé \\ \hline
+5 & btnCancel & Button & Hủy bỏ giao dịch và giải phóng ghế đang giữ & Click & --- & Chuyển Payment Failed \& nhả ghế \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Chọn ngân hàng và bấm "Nạp thêm tiền" & Số dư tài khoản ngân hàng giả lập được cộng thêm để đủ thanh toán. \\ \hline
+2 & Nhấn "Xác nhận Thanh Toán" & Hệ thống kiểm tra số dư \& thời hạn giữ ghế, trừ tiền và xuất vé kèm email xác nhận. \\ \hline
+3 & Nhấn "Hủy \& Giải phóng ghế" & Hệ thống hủy giao dịch và trả ghế về trạng thái trống. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Vé của tôi (Quản lý vé khách hàng)}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_089.png}
+\end{figure}
+Hình 3.13: Giao diện Quản lý Vé Của Tôi (/tickets)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & pnlStats & BadgeGroup & Thống kê nhanh số lượng vé Tổng / Còn hạn / Đã dùng / Đã hủy & Chỉ đọc & --- & Cập nhật theo user đăng nhập \\ \hline
+2 & tabFilter & TabBar & Lọc danh sách vé theo trạng thái & Tất cả / Còn hiệu lực / Đã sử dụng / Đã hủy & Tất cả & --- \\ \hline
+3 & txtSearch & Input (Search) & Tìm kiếm vé theo tên phim, số ghế hoặc mã vé & Chuỗi bất kỳ & Rỗng & Lọc trực tiếp phía Client \\ \hline
+4 & cardTicket & TicketCard & Hiển thị poster, mã vé (\#LMC-...), suất chiếu, phòng, ghế, giá và mã QR & Danh sách vé của user & --- & Có nút Chi tiết \& QR \\ \hline
+5 & btnCancelTicket & Button & Nút Hủy vé mở Modal xác nhận quy chế BR-03 & Hiển thị khi Valid \& \textgreater{}= 2h & --- & Gọi POST /api/tickets/\{id\}/cancel \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Chọn tab trạng thái hoặc gõ từ khóa tìm kiếm & Hệ thống lọc danh sách vé hiển thị tương ứng. \\ \hline
+2 & Nhấn "Chi tiết \& QR" & Hệ thống mở trang chi tiết vé /tickets/\{id\} kèm mã QR cỡ lớn. \\ \hline
+3 & Nhấn "Hủy vé" và xác nhận trong Modal & Nếu còn \textgreater{}= 2 tiếng trước suất chiếu, vé chuyển Cancelled, ghế được nhả và gửi email Voucher giảm 50\%. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Bàn điều hành Nhân viên quầy}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_090.png}
+\end{figure}
+Hình 3.14: Giao diện Bàn điều hành Quầy rạp (/staff)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & navStaffSidebar & Sidebar & Menu điều hướng quầy (Dashboard, Bán vé POS, Soát vé Laser, Kệ Giao Bắp Nước) & 4 phân hệ Staff & Dashboard & Chỉ hiển thị với STAFF/ADMIN \\ \hline
+2 & kpiCards & StatCards (4 thẻ) & Hiển thị Tổng số vé đặt, Doanh thu vé, Số vé Hợp lệ/Đã soát, Số vé đã hủy & Chỉ đọc & --- & Đồng bộ trực tiếp từ DB \\ \hline
+3 & txtQuickLookup & Input (Search) & Ô tra cứu nhanh vé khách hàng theo SĐT, Email hoặc mã \#LMC-... & Chuỗi tìm kiếm & Rỗng & Có các từ khóa gợi ý bấm nhanh \\ \hline
+4 & tblLatestTickets & Table & Bảng các vé mới đặt gần nhất kèm nút Chi Tiết \& Xử Lý & Danh sách vé & --- & Mở modal soát vé / ép hủy 100\% \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Nhập SĐT/mã vé và nhấn "Tìm Kiếm Ngay" & Hệ thống gọi /api/staff/tickets/search trả về các vé khớp thông tin. \\ \hline
+2 & Nhấn các nút tắt (POS, Soát vé Laser, Kệ Giao Bắp Nước) & Hệ thống chuyển nhanh sang phân hệ nghiệp vụ quầy tương ứng. \\ \hline
+3 & Nhấn "Chi Tiết \& Xử Lý" trên một dòng vé & Mở màn hình soát vé hoặc xử lý hủy vé sự cố UC-17. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Bán vé và Combo tại quầy (POS)}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_091.png}
+\end{figure}
+Hình 3.15: Giao diện Bán vé \& Combo tại quầy POS (/staff/pos)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & lstMoviesPOS & Carousel & Danh sách phim đang chiếu để nhân viên chọn nhanh & Phim SHOWING & Phim đầu tiên & --- \\ \hline
+2 & gridScreeningsPOS & ButtonGrid & Khung giờ suất chiếu kèm phòng chiếu (Cinema 01--05) và giá vé & Suất chiếu mở bán & --- & --- \\ \hline
+3 & gridSeatsPOS & SeatMap (50 ghế) & Sơ đồ 50 ghế khán phòng (A1--E10) hiển thị Trống / Đang chọn / Đã bán & EMPTY / SELECTED / OCCUPIED & --- & Tối đa 8 ghế/giao dịch \\ \hline
+4 & txtCustomerName / Phone & Input (Text) & Gắn thông tin tên và SĐT khách mua vé tại quầy (tùy chọn) & Chuỗi / SĐT & Rỗng & Hỗ trợ tra cứu lại vé sau này \\ \hline
+5 & pnlPOSCheckout & SummaryBox & Chọn loại vé, Combo, Voucher, phương thức (Tiền mặt/Chuyển khoản) và xuất vé & Thu tiền \& In vé & 0 đ & Gọi POST /api/staff/pos/tickets \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Chọn phim và suất chiếu tại quầy & Hệ thống tải sơ đồ trạng thái 50 ghế thực tế của suất chiếu đó. \\ \hline
+2 & Chọn ghế, loại vé, combo và nhập mã voucher (nếu có) & Hệ thống tính chính xác tổng tiền cần thu tại quầy. \\ \hline
+3 & Nhấn Xuất vé \& Thu tiền & Hệ thống tạo Payment (Success), Ticket (Valid), chuyển ghế sang OCCUPIED và trừ tồn kho combo. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Trạm Soát vé Laser \& Xử lý sự cố}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_092.png}
+\end{figure}
+Hình 3.16: Giao diện Soát vé điện tử Laser \& Xử lý sự cố (/staff --- Trạm soát vé Laser)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & pnlLaserScanner & ScannerBox & Khung quét mã QR vé điện tử và ô nhập mã vé thủ công (\#LMC-...) & Chuỗi mã vé & Rỗng & Kiểm tra chữ ký \& trạng thái \\ \hline
+2 & btnLookupTicket & Button & Nút "Tra Cứu" xác thực thông tin vé vừa quét/nhập & Click & --- & Hiển thị kết quả bên phải \\ \hline
+3 & pnlVerifyResult & StatusCard & Hiển thị chi tiết vé (Phim, Phòng, Suất, Ghế, Khách) và trạng thái HỢP LỆ / KHÔNG HỢP LỆ & Valid / Used / Cancelled & --- & Khóa nút vào rạp nếu đã dùng/hủy \\ \hline
+4 & lstIncidentTickets & ListTable & Danh sách vé tra cứu kèm nút Mã QR, Cho Vào Rạp, và Hủy \& Đền Bù (UC-17) & Tất cả / Hợp lệ / Đã dùng / Đã hủy & Tất cả & Mở Modal ép hủy 1 bước \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Quét mã QR hoặc nhập mã vé và bấm "Tra Cứu" & Hệ thống kiểm tra DB và trả trạng thái vé hợp lệ hay không hợp lệ. \\ \hline
+2 & Nhấn "Cho Vào Rạp" trên vé Hợp lệ & Hệ thống cập nhật Ticket.status = Used để chống check-in hai lần. \\ \hline
+3 & Nhấn "Hủy \& Đền Bù" (UC-17) & Mở Modal xử lý sự cố 1 bước cho phép hoàn 100\% tiền mặt hoặc cấp voucher 100\% kèm gửi email tự động. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Kệ giao Bắp Nước (Concession Queue)}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_093.png}
+\end{figure}
+Hình 3.17: Giao diện Kệ Giao Bắp Nước tại quầy (/staff/combos)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & txtSearchOrder & Input (Search) & Tìm kiếm đơn bắp nước theo SĐT, tên khách, mã giao dịch hoặc mã vé & Chuỗi tìm kiếm & Rỗng & --- \\ \hline
+2 & tabDeliveryFilter & TabBar & Lọc theo tiến độ giao món & Chờ Giao / Đã Bàn Giao / Tất Cả & Chờ Giao & --- \\ \hline
+3 & lstOrderCards & CardGrid & Danh sách thẻ đơn bắp nước hiển thị thông tin khách, suất chiếu và từng món combo & OrderCombo chưa/đã giao & --- & --- \\ \hline
+4 & btnDeliverItem / All & Button & Nút "Giao Món" hoặc "Xác Nhận Đã Giao Xong Toàn Đơn" & Click & --- & Gọi /api/staff/combos/deliver \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Tìm kiếm đơn hoặc chuyển tab lọc & Hệ thống hiển thị danh sách đơn hàng bắp nước tương ứng. \\ \hline
+2 & Nhấn "Giao Món" / "Xác Nhận Đã Giao Xong Toàn Đơn" & Hệ thống cập nhật isDelivered = true, ghi deliveredAt và chuyển đơn sang trạng thái Đã Bàn Giao chống nhận trùng. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Admin Dashboard \& Giám sát 5 phòng chiếu}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_094.png}
+\end{figure}
+Hình 3.18: Giao diện Admin Dashboard tổng quan (/admin/dashboard)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & navAdminSidebar & Sidebar & Menu quản trị 9 phân hệ (Dashboard, Phim, Suất chiếu, Tra cứu vé, Bảng giá, Voucher, Combo, Báo cáo, Đánh giá) & Admin routes & Dashboard & Chỉ ADMIN truy cập được \\ \hline
+2 & kpiOverviewCards & StatCards (4 thẻ) & Hiển thị Tổng doanh thu, Tổng vé đã xuất, Doanh thu bắp nước và Tỷ lệ lấp đầy rạp & Chỉ đọc & --- & Tổng hợp từ PostgreSQL \\ \hline
+3 & pnlRoomStatus & BentoGrid (5 phòng) & Theo dõi trạng thái thời gian thực của 5 phòng chiếu (Đang chiếu / Dọn phòng 15p BR-08 / Sẵn sàng) & Cinema 01--05 & --- & Tỷ lệ lấp đầy từng phòng \\ \hline
+4 & pnlTopBoxOffice & RankingList & Bảng xếp hạng Top 5 phim doanh thu cao nhất kèm poster \& số vé & Top 5 Movie & --- & Đồng bộ ảnh local /movies/*.jpg \\ \hline
+5 & btnExportDashboard / Emergency & Button & Nút xuất báo cáo doanh thu và nút Hủy suất chiếu sự cố & Click & --- & Điều hướng báo cáo / mở modal hủy suất \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Nhấn "Làm Mới Dữ Liệu" & Hệ thống truy vấn lại API /api/admin/dashboard cập nhật số liệu mới nhất. \\ \hline
+2 & Nhấn "Xuất Báo Cáo Doanh Thu (UC-25)" & Chuyển nhanh sang màn hình /admin/reports. \\ \hline
+3 & Nhấn "Hủy Suất Chiếu Sự Cố" & Thực thi quy trình hủy khẩn cấp toàn bộ vé của suất chiếu bị sự cố và hoàn 100\%. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Quản lý Danh mục Phim}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_095.png}
+\end{figure}
+Hình 3.19: Giao diện Quản lý Danh mục Phim (/admin/movies)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & btnAddMovie & Button & Nút "+ Thêm Phim Mới" mở form tạo phim & Click & --- & Điều hướng tới /admin/movies/add \\ \hline
+2 & txtSearchMovie & Input (Search) & Tìm kiếm phim theo tên, thể loại hoặc đạo diễn & Chuỗi tìm kiếm & Rỗng & Lọc trực tiếp \\ \hline
+3 & cboMovieStatus & Select & Lọc theo trạng thái công chiếu & Tất cả / SHOWING / UPCOMING / ENDED & Tất cả & --- \\ \hline
+4 & tblMovies & Table & Bảng danh sách phim gồm Poster, Thể loại, Thời lượng, Điểm sao, Trạng thái và Thao tác & Phim chưa xóa vĩnh viễn & --- & --- \\ \hline
+5 & btnEdit / btnDelete & Button & Chỉnh sửa thông tin phim hoặc xóa mềm/ngừng chiếu phim & Click & --- & Bảo toàn lịch sử vé đã bán \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Nhập từ khóa hoặc chọn trạng thái phim & Bảng danh sách lọc lại các bộ phim phù hợp. \\ \hline
+2 & Nhấn "+ Thêm Phim Mới" hoặc "Sửa" & Mở form nhập liệu / chỉnh sửa thông tin phim, poster và giá gốc. \\ \hline
+3 & Nhấn "Xóa" trên một phim & Hệ thống hỏi xác nhận và chuyển trạng thái xóa mềm (isDeleted = true). \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Quản lý Suất chiếu \& Lịch chiếu}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_096.png}
+\end{figure}
+Hình 3.20: Giao diện Quản lý Suất chiếu \& Lịch chiếu (/admin/screenings)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & btnAddScreening & Button & Nút "+ Thêm Suất Chiếu Mới" lập lịch chiếu và tự khởi tạo 50 ghế & Click & --- & Điều hướng /admin/screenings/add \\ \hline
+2 & txtSearch & Input (Search) & Tìm kiếm suất chiếu theo tên phim hoặc phòng chiếu & Chuỗi tìm kiếm & Rỗng & --- \\ \hline
+3 & cboDate / cboRoom & Select & Bộ lọc theo ngày chiếu và phòng chiếu (Cinema 01--05) & Danh sách ngày / 5 phòng & Tất cả & --- \\ \hline
+4 & tblScreenings & Table & Hiển thị Phim, Phòng, Giờ bắt đầu--kết thúc, Giá vé, Số ghế trống (/50), Trạng thái & Danh sách suất chiếu & --- & Kiểm soát trùng giờ + 15p BR-08 \\ \hline
+5 & btnDeleteScreening & Button & Hủy / xóa suất chiếu (kèm hoàn tiền nếu đã có vé) & Click & --- & Gọi API /api/screenings/\{id\} \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Lọc theo tên phim, ngày hoặc phòng chiếu & Bảng cập nhật danh sách suất chiếu khớp điều kiện. \\ \hline
+2 & Thêm suất chiếu mới & Hệ thống kiểm tra xung đột giờ + 15 phút dọn phòng (BR-08) và tự tạo đủ 50 ghế A1--E10. \\ \hline
+3 & Nhấn "Xóa" suất chiếu & Nếu suất chiếu đã có vé hợp lệ, hệ thống tự động hủy vé, hoàn tiền 100\% và gửi email cho khách. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Quản lý Combo Bắp Nước}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_097.png}
+\end{figure}
+Hình 3.21: Giao diện Quản lý Combo Bắp Nước (/admin/combos)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & btnAddCombo & Button & Nút "+ Thêm Combo Mới" mở Modal tạo gói bắp nước & Click & --- & --- \\ \hline
+2 & txtSearchCombo & Input (Search) & Tìm kiếm combo theo tên hoặc mô tả & Chuỗi tìm kiếm & Rỗng & --- \\ \hline
+3 & tabComboFilter & ButtonGroup & Lọc theo trạng thái (Tất cả / Đang bán / Hết hàng / Ngừng bán) & 4 trạng thái & Tất cả & --- \\ \hline
+4 & cardComboAdmin & CardGrid & Thẻ combo hiển thị ảnh thật (/combos/*.jpg), giá bán, tồn kho và nút chỉnh sửa nhanh tồn kho & Danh sách Combo & --- & --- \\ \hline
+5 & btnToggle / Edit / Delete & Button & Tạm ẩn (ngừng bán), Sửa thông tin hoặc Xóa combo & Click & --- & Gọi /api/combos/\{id\} \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Nhấn "Chỉnh sửa" ở ô tồn kho & Cho phép cập nhật nhanh số lượng tồn kho và lưu ngay xuống DB. \\ \hline
+2 & Nhấn "Tạm ẩn" / "Mở bán" & Đổi trạng thái ACTIVE / INACTIVE để ẩn/hiện combo trên trang khách hàng. \\ \hline
+3 & Nhấn "+ Thêm Combo Mới" hoặc "Sửa" & Mở form nhập tên, mô tả, đơn giá, tồn kho và đường dẫn ảnh combo. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Cấu hình Bảng giá vé hệ thống}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_098.png}
+\end{figure}
+Hình 3.22: Giao diện Cấu hình Bảng Giá Vé (/admin/pricing)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & txtSimBasePrice & Input (Number) & Ô nhập giá vé cơ bản tham chiếu để xem trước giá tính theo \% & Số nguyên \textgreater{} 0 & 100000 & Chỉ dùng mô phỏng tính toán \\ \hline
+2 & lstPricingRules & List & Danh sách loại vé chính thức (Vé Thường 100\%, Vé Trẻ em 50\%) & Bảng pricing & --- & Áp dụng toàn bộ 5 phòng \\ \hline
+3 & btnEditPricing & Button & Nút "Sửa" mở hộp thoại chỉnh sửa tỷ lệ \% và mô tả loại vé & Click & --- & Gọi /api/pricing/\{type\} \\ \hline
+4 & pnlPolicyInfo & InfoCard & Hiển thị quy chuẩn SRS về cơ cấu 50 ghế Standard và quy tắc T18 & Chỉ đọc & --- & --- \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Thay đổi giá tham chiếu ở ô Simulation & Hệ thống tự động quy đổi số tiền minh họa tương ứng với tỷ lệ \% của từng loại vé. \\ \hline
+2 & Nhấn "Sửa" và cập nhật tỷ lệ phần trăm & Lưu cấu hình tỷ lệ mới vào bảng pricing. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Quản lý Mã giảm giá \& Voucher}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_099.png}
+\end{figure}
+Hình 3.23: Giao diện Quản lý Mã Giảm Giá \& Voucher (/admin/vouchers)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & btnCreateVoucher & Button & Nút "+ Tạo Voucher Mới" mở Modal phát hành mã khuyến mãi & Click & --- & --- \\ \hline
+2 & txtSearchCode & Input (Search) & Tìm kiếm theo mã voucher hoặc tên phim áp dụng & Chuỗi tìm kiếm & Rỗng & --- \\ \hline
+3 & tabVoucherState & ButtonGroup & Lọc theo trạng thái (Tất cả / Đang hoạt động / Đã hết hạn hoặc hết lượt) & 3 trạng thái & Tất cả & Hiển thị cả mã bồi hoàn COMP50\_/COMP100\_ \\ \hline
+4 & tblVouchers & Table & Bảng liệt kê Mã, Mức giảm (\% hoặc đ), Phạm vi phim, Lượt dùng, Hạn sử dụng, Trạng thái & Danh sách coupons & --- & Có nút Xóa / Ngừng sử dụng \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Lọc theo tab hoặc nhập mã tìm kiếm & Hệ thống cập nhật bảng voucher khớp điều kiện. \\ \hline
+2 & Nhấn "+ Tạo Voucher Mới" và điền thông tin & Hệ thống kiểm tra trùng mã và lưu voucher mới vào bảng coupons. \\ \hline
+3 & Nhấn "Xóa" trên một mã voucher & Hệ thống ngừng hiệu lực hoặc xóa voucher chưa có giao dịch sử dụng. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Báo cáo Doanh thu Kế toán (BR-10)}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_100.png}
+\end{figure}
+Hình 3.24: Giao diện Báo cáo Doanh thu Kế toán BR-10 (/admin/reports)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & dtFrom / dtTo & Input (Date) & Chọn khoảng ngày bắt đầu và kết thúc cần thống kê & dd/mm/yyyy & Rỗng & Có nút chọn nhanh Hôm nay / 7 Ngày qua / Tháng này / Toàn thời gian \\ \hline
+2 & cboMovie / cboRoom & Select & Lọc báo cáo theo một bộ phim hoặc một phòng chiếu cụ thể & Tất cả / Chi tiết & Tất cả & Cinema 01--05 \\ \hline
+3 & cboChannel & Select & Lọc báo cáo doanh thu theo kênh bán vé & Tất cả kênh / Online / Tại quầy POS & Tất cả kênh & Phân loại theo paymentMethod (ZaloPay/VNPay vs Cash/BankCard) \\ \hline
+4 & btnApplyFilter & Button & Nút "Áp dụng bộ lọc" truy vấn số liệu đối soát & Click & --- & Gọi /api/admin/reports/revenue \\ \hline
+5 & kpiFinanceCards & StatCards (5 thẻ) & Doanh thu thực thu, Doanh thu gộp, Tiền đã hoàn lại (BR-04), Vé hợp lệ, Tỷ lệ lấp đầy & Chỉ đọc & --- & Đối soát tách bạch tiền hoàn \\ \hline
+6 & tblScreeningRev & Table & Bảng chi tiết từng suất chiếu (Số ghế bán, \% lấp đầy, Tiền hoàn, Doanh thu thực thu) & Danh sách suất chiếu & --- & --- \\ \hline
+7 & btnExportCSV / PDF & Button & Xuất bảng đối soát doanh thu ra tệp CSV / PDF & Click & --- & Tải tệp xuống máy Admin \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Chọn bộ lọc thời gian/phim/phòng/kênh bán vé và nhấn "Áp dụng bộ lọc" & Hệ thống truy vấn tổng hợp doanh thu thực thu, tiền hoàn và tỷ lệ lấp đầy từng suất. \\ \hline
+2 & Nhấn "Xuất Excel / CSV" hoặc "Xuất PDF" & Hệ thống kết xuất dữ liệu đối soát thành tệp báo cáo tải về máy. \\ \hline
+\end{longtable}
+}
+
+\subsection{Giao diện Kiểm duyệt Đánh giá \& Bình luận}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{images/fig_101.png}
+\end{figure}
+Hình 3.25: Giao diện Quản lý Đánh giá Khán giả (/admin/reviews)
+
+Mô tả thành phần:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{2.10cm}|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{3.60cm}|>{\raggedright\arraybackslash}p{2.30cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Tên} & \textbf{Kiểu} & \textbf{Ý nghĩa} & \textbf{Miền giá trị} & \textbf{Giá trị mặc định} & \textbf{Ghi chú} \\ \hline
+\endhead
+1 & pnlRatingStats & StatsCard & Hiển thị điểm đánh giá trung bình toàn hệ thống và biểu đồ phân bố 1--5 sao & Thang 1.0--5.0 & --- & --- \\ \hline
+2 & btnStarFilter & ButtonGroup & Lọc đánh giá theo số sao (Tất cả / 5 sao $\rightarrow$ 1 sao) \& sắp xếp (Mới nhất / Sao cao / Sao thấp) & 1--5 sao & Tất cả / Mới nhất & --- \\ \hline
+3 & txtSearchReview & Input (Search) & Tìm kiếm bình luận theo tên khách hàng, tên phim hoặc nội dung & Chuỗi tìm kiếm & Rỗng & --- \\ \hline
+4 & tblReviews & Table & Bảng danh sách phản hồi (Khách hàng, Phim, Số sao, Nhận xét, Thời gian, Nút Xóa) & Danh sách reviews & --- & Xóa bình luận vi phạm qua /api/reviews/\{id\} \\ \hline
+\end{longtable}
+}
+
+Biến cố:
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.00cm}|>{\raggedright\arraybackslash}p{5.20cm}|>{\raggedright\arraybackslash}p{8.30cm}|}
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{headerblue} \textbf{STT} & \textbf{Biến cố} & \textbf{Xử lý} \\ \hline
+\endhead
+1 & Chọn bộ lọc số sao, sắp xếp hoặc nhập từ khóa & Danh sách đánh giá cập nhật tức thì theo điều kiện lọc. \\ \hline
+2 & Nhấn "Xóa" trên một bình luận vi phạm & Hệ thống xóa bản ghi khỏi bảng reviews và tính toán lại điểm sao trung bình của bộ phim. \\ \hline
+\end{longtable}
+}
+

@@ -1,4 +1,4 @@
-@startuml state_movie
+@startuml
 skinparam monochrome true
 skinparam style strictuml
 skinparam shadowing false
@@ -8,7 +8,7 @@ skinparam roundCorner 8
 skinparam padding 6
 skinparam nodesep 60
 skinparam ranksep 65
-skinparam ArrowThickness 1.2
+skinparam ArrowThickness 1.4
 skinparam state {
     BorderThickness 1.5
     AttributeFontSize 11
@@ -39,21 +39,25 @@ NGUNG_CHIEU : entry / Ngừng mở bán vé mới; bảo toàn dữ liệu thố
 
 SAP_CHIEU --> DANG_CHIEU : Đến ngày khởi chiếu hoặc Quản trị viên mở chiếu\n[Cập nhật trạng thái phát hành]\n/ Chuyển sang Đang chiếu
 
-DANG_CHIEU --> NGUNG_CHIEU : Kết thúc đợt chiếu hoặc Xóa phim đã có vé bán ra\n[Không còn suất Sắp chiếu hay Đang chiếu]\n/ Chuyển sang Ngừng chiếu để bảo toàn lịch sử vé
+DANG_CHIEU --> NGUNG_CHIEU : Kết thúc đợt chiếu hoặc Xóa phim đã có vé bán ra\n[Không còn suất UPCOMING/SHOWING; nếu xóa thì đã có vé]\n/ Chuyển sang ENDED để bảo toàn lịch sử vé
 
 SAP_CHIEU --> NGUNG_CHIEU : Quản trị viên chuyển sang Ngừng chiếu\n[Không còn suất chiếu hoạt động]\n/ Lưu trữ hồ sơ phim trong hệ thống
 
 NGUNG_CHIEU --> DANG_CHIEU : Quản trị viên mở chiếu lại phim\n[Cập nhật lại trạng thái Đang chiếu]\n/ Khôi phục hiển thị và mở bán suất chiếu mới
 
-SAP_CHIEU --> [*] : Quản trị viên xóa phim chưa có vé nào\n[Không còn suất Sắp chiếu/Đang chiếu và chưa bán vé]\n/ Xóa vĩnh viễn bản ghi phim khỏi cơ sở dữ liệu
+SAP_CHIEU --> [*] : Quản trị viên xóa phim Sắp chiếu chưa có vé\n[Không còn suất UPCOMING/SHOWING và chưa bán vé]\n/ Xóa vĩnh viễn bản ghi phim khỏi CSDL
 
-NGUNG_CHIEU --> [*] : Lưu trữ dài hạn hoặc Quản trị viên xóa phim đã ngừng chiếu\n[Chưa từng có vé thì xóa hẳn; đã có vé thì giữ nguyên trạng thái ENDED]\n/ Hoàn tất lưu trữ lịch sử hoặc xóa vĩnh viễn khỏi cơ sở dữ liệu
+DANG_CHIEU --> [*] : Quản trị viên xóa phim Đang chiếu chưa có vé\n[Không còn suất UPCOMING/SHOWING và chưa bán vé]\n/ Xóa vĩnh viễn bản ghi phim khỏi CSDL
+
+NGUNG_CHIEU --> [*] : Quản trị viên xóa phim Đã ngừng chiếu chưa có vé\n[Không còn suất UPCOMING/SHOWING và chưa từng có vé]\n/ Xóa vĩnh viễn bản ghi phim khỏi CSDL
+
+NGUNG_CHIEU --> NGUNG_CHIEU : Quản trị viên gửi yêu cầu xóa phim đã có vé\n[Không còn suất UPCOMING/SHOWING nhưng đã có vé lịch sử]\n/ Giữ nguyên trạng thái ENDED để bảo toàn lịch sử doanh thu
 
 note as GhiChu
-  <b>QUY TẮC QUẢN LÝ VÀ XÓA PHIM AN TOÀN:</b>
-  1. Thao tác xóa phim bị <b>chặn hoàn toàn</b> nếu phim vẫn còn ít nhất một suất chiếu ở trạng thái <b>Sắp chiếu (UPCOMING)</b> hoặc <b>Đang chiếu (SHOWING)</b>.
-  2. Khi đủ điều kiện xóa: nếu phim <b>chưa từng bán vé</b> nào, hệ thống xóa vĩnh viễn khỏi cơ sở dữ liệu; nếu phim <b>đã từng có vé bán ra</b>, hệ thống chuyển trạng thái sang <b>ENDED (lưu trữ mềm)</b> để không làm hỏng báo cáo doanh thu.
-  3. Các truy vấn thống kê bảng điều khiển lọc theo cờ <b>isDeleted = false</b> để chỉ tổng hợp phim đang hoạt động.
+  <b>QUY TẮC QUẢN LÝ VÀ XÓA PHIM AN TOÀN (DELETE /api/movies/[id]):</b>
+  1. Thao tác xóa phim bị <b>chặn hoàn toàn (HTTP 400)</b> nếu phim vẫn còn ít nhất một suất chiếu ở trạng thái <b>UPCOMING</b> hoặc <b>SHOWING</b>.
+  2. Khi không còn suất hoạt động: nếu phim <b>chưa từng bán vé</b> nào (ở bất kỳ trạng thái nào), hệ thống <b>xóa cứng</b> khỏi cơ sở dữ liệu (đi tới điểm kết thúc).
+  3. Nếu phim <b>đã từng có vé bán ra</b>, hệ thống chuyển hoặc giữ nguyên trạng thái <b>ENDED</b> (lưu trữ mềm) để không làm hỏng báo cáo doanh thu.
 end note
 
 NGUNG_CHIEU -[hidden]-> GhiChu

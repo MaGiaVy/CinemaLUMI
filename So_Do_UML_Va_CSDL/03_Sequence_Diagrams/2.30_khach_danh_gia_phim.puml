@@ -39,7 +39,7 @@ alt Chưa đăng nhập hoặc dữ liệu không hợp lệ
     API --> UI : 401 Unauthorized / 400 Bad Request
     UI --> KH : Hiển thị thông báo yêu cầu đăng nhập hoặc sửa lỗi form
 else Hợp lệ
-    API -> DB : prisma.review.findUnique({ where: { userId_movieId: { userId, movieId } } })
+    API -> DB : prisma.review.findFirst({ where: { userId, movieId } })
     activate DB
     DB --> API : Trả về bản ghi đánh giá cũ (nếu có)
     deactivate DB

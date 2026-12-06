@@ -10,7 +10,6 @@ skinparam defaultTextAlignment center
 actor "Người dùng\n(Khách / NV / Admin)" as ND
 participant "Giao diện Header / Menu\n(Frontend Next.js)" as UI
 participant "API Đăng xuất (NextAuth)\n(Next.js App Router)" as API
-participant "Cơ sở dữ liệu\n(PostgreSQL / Prisma)" as DB
 
 activate ND
 ND -> UI : Bấm nút "Đăng xuất" trên menu tài khoản
@@ -24,11 +23,6 @@ activate API
 
 API -> API : Thu hồi JWT Session Token
 API -> API : Cấu hình xóa Cookie:\nSet-Cookie: next-auth.session-token=; Max-Age=0; Path=/
-
-API -> DB : Ghi nhận nhật ký kiểm toán (Audit Trail NFR-INT-02):\n{ userId, action: 'LOGOUT', timestamp: NOW(), clientIp }
-activate DB
-DB --> API : Xác nhận lưu Audit Log thành công
-deactivate DB
 
 API --> UI : 200 OK\n{ message: "Đăng xuất thành công" }
 deactivate API

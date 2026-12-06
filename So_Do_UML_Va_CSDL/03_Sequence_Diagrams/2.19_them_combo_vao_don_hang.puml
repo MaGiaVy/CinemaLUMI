@@ -30,7 +30,7 @@ A -> UI: Chọn combo, số lượng mong muốn và bấm Tiếp tục
 activate UI
 UI -> C: POST /api/combos/reserve\n{ items: [{ comboId, quantity }] }
 activate C
-C -> DB: Thực thi prisma.$transaction:\n1. Lazy Release: Tìm các ComboReservation có status='RESERVED' và reservedUntil < NOW(),\n   hoàn lại Combo.stock và cập nhật status='EXPIRED'\n2. Kiểm tra từng combo (status == 'ACTIVE' và Combo.stock >= quantity)
+C -> DB: Thực thi prisma.$transaction:\n1. Lazy Release: Tìm các ComboReservation có status='RESERVED' và reservedUntil < NOW(),\n   hoàn lại Combo.stock và cập nhật status='RELEASED'\n2. Kiểm tra từng combo (status == 'ACTIVE' và Combo.stock >= quantity)
 activate DB
 DB --> C: Kết quả kiểm tra trạng thái và tồn kho thực tế
 deactivate DB

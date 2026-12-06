@@ -23,7 +23,7 @@ KH -> UI : Bấm nút "Tạo tài khoản"
 UI -> API : POST /api/auth/signup\n{ email, password, full_name, phone }
 activate API
 
-API -> API : Chuẩn hóa email = email.toLowerCase().trim()\n& xác thực schema Zod (RFC 5322, MK >= 6 ký tự)
+API -> API : Chuẩn hóa email = email.toLowerCase().trim()\n& kiểm tra định dạng email (emailRegex) và mật khẩu >= 6 ký tự
 
 alt Dữ liệu đầu vào không hợp lệ (MK < 6 ký tự hoặc không khớp)
     API --> UI : 400 Bad Request\n{ message: "Dữ liệu không hợp lệ" }

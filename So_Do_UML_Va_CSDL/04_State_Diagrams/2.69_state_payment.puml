@@ -1,4 +1,4 @@
-@startuml state_payment
+@startuml
 skinparam monochrome true
 skinparam style strictuml
 skinparam shadowing false
@@ -8,7 +8,7 @@ skinparam roundCorner 8
 skinparam padding 6
 skinparam nodesep 55
 skinparam ranksep 65
-skinparam ArrowThickness 1.2
+skinparam ArrowThickness 1.4
 skinparam state {
     BorderThickness 1.5
     AttributeFontSize 11
@@ -38,21 +38,23 @@ state "Đã hoàn tiền\n(Refunded)" as DA_HOAN_TIEN {
 }
 DA_HOAN_TIEN : entry / Ghi nhận hoàn trả 100% giá trị vé trong giao dịch
 
-[*] --> CHO_THANH_TOAN : Khách hàng khởi tạo thanh toán trực tuyến\n[Đúng quy định độ tuổi phim và mã giảm giá hợp lệ]\n/ Tạo đơn chờ thanh toán và gia hạn giữ ghế 10 phút
+[*] --> CHO_THANH_TOAN : Khách hàng khởi tạo thanh toán trực tuyến\n[Đúng quy định độ tuổi phim, ghế còn hạn giữ và mã giảm giá hợp lệ]\n/ Tạo đơn Pending và gia hạn giữ ghế 10 phút
 
-[*] --> THANH_CONG : Nhân viên bán vé hoặc bắp nước tại quầy\n[Đủ ghế trống và tồn kho bắp nước]\n/ Thu tiền mặt, thẻ hoặc chuyển khoản; chốt ngay Vé Hợp lệ hoặc Đơn Đã giao
+[*] --> THANH_CONG : Nhân viên bán vé hoặc bắp nước tại quầy (POS)\n[Đủ ghế trống và tồn kho bắp nước]\n/ Thu tiền mặt hoặc ZaloPay QR; chốt ngay Vé Hợp lệ hoặc Đơn Đã giao
 
-CHO_THANH_TOAN --> CHO_THANH_TOAN : Kiểm tra số dư ví bên thứ 3 không đủ\n[INSUFFICIENT_BALANCE]\n/ Giữ nguyên đơn chờ; cho phép nạp tiền (topup) hoặc đổi tài khoản ví
+CHO_THANH_TOAN --> CHO_THANH_TOAN : Kiểm tra số dư ví bên thứ 3 không đủ hoặc IPN sai chữ ký\n[INSUFFICIENT_BALANCE hoặc sai chữ ký HMAC]\n/ Từ chối cập nhật trạng thái; giữ nguyên đơn Pending (cho nạp ví/thử lại)
 
-CHO_THANH_TOAN --> THANH_CONG : Nhận tín hiệu thanh toán thành công từ ZaloPay hoặc VNPay\n[Chữ ký bảo mật hợp lệ, chưa quá hạn 10 phút và không xung đột ghế]\n/ Phát hành Vé Hợp lệ, mở đơn bắp nước Chưa giao và gửi thư điện tử
+CHO_THANH_TOAN --> THANH_CONG : Nhận tín hiệu thanh toán thành công từ ZaloPay hoặc VNPay\n[Chữ ký HMAC hợp lệ và không xung đột ghế]\n/ Phát hành Vé Hợp lệ, mở khóa đơn bắp nước Chưa giao và gửi email
 
-THANH_CONG --> THANH_CONG : Nhận lại tín hiệu xác nhận trùng lặp\n[Giao dịch đã Thành công trước đó]\n/ Bỏ qua xử lý trùng lặp, giữ nguyên dữ liệu hiện có
+THANH_CONG --> THANH_CONG : Nhận lại tín hiệu IPN/callback trùng lặp\n[Giao dịch đã ở trạng thái Success]\n/ Bỏ qua xử lý trùng lặp (Idempotency), giữ nguyên dữ liệu hiện có
 
-CHO_THANH_TOAN --> THAT_BAI : Giao dịch bị hủy, báo lỗi hoặc quá hạn giữ chỗ 10 phút\n[Cổng báo thất bại, chữ ký sai, Khách hủy giữ ghế hoặc HOLD_EXPIRED]\n/ Giải phóng ghế trống, hủy giữ kho bắp nước và cộng trả tồn kho
+CHO_THANH_TOAN --> THAT_BAI : Cổng thanh toán báo thất bại hoặc Khách hủy giao dịch\n[Mã phản hồi lỗi từ cổng (VD: VNPay != '00', ZaloPay lỗi)]\n/ Giải phóng ghế trống, nhả giữ kho bắp nước (RELEASED) và hoàn tồn kho
 
-CHO_THANH_TOAN --> THAT_BAI : Chốt CSDL thất bại hoặc phát hiện xung đột ghế vào lúc xác nhận\n[Ghế đã có vé hiệu lực của giao dịch khác hoặc HOLD_EXPIRED sau khi đã trừ ví]\n/ Đánh dấu Thất bại, nhả ghế không trùng, hoàn tồn kho bắp nước\nvà hoàn tiền về ví bên thứ 3 (refundThirdPartyAccount)
+CHO_THANH_TOAN --> THAT_BAI : Phát hiện xung đột ghế khi IPN trả về thành công\n[Vi phạm unique_active_ticket / SEAT_ALREADY_BOOKED]\n/ Đánh dấu Failed, nhả ghế không trùng, hoàn tồn kho bắp nước\nvà hoàn tiền về ví bên thứ 3 (refundThirdPartyAccount)
 
-THANH_CONG --> DA_HOAN_TIEN : Nhân viên hoặc Quản trị viên ép hủy vé sự cố\n[Tất cả vé thuộc giao dịch này đều đã chuyển sang Đã hủy]\n/ Cập nhật trạng thái giao dịch sang Đã hoàn tiền
+THAT_BAI --> THAT_BAI : Nhận lại tín hiệu IPN/callback trùng lặp\n[Giao dịch đã ở trạng thái Failed]\n/ Bỏ qua xử lý trùng lặp (Idempotency), không cập nhật lại
+
+THANH_CONG --> DA_HOAN_TIEN : Nhân viên hoặc Quản trị viên ép hủy vé sự cố\n[Tất cả vé thuộc giao dịch này đều đã chuyển sang Cancelled]\n/ Cập nhật trạng thái giao dịch sang Đã hoàn tiền (Refunded)
 
 THAT_BAI --> [*] : Kết thúc giao dịch thất bại
 THANH_CONG --> [*] : Hoàn tất giao dịch, ghi nhận doanh thu thực thu
@@ -60,9 +62,9 @@ DA_HOAN_TIEN --> [*] : Hoàn tất đối soát hoàn tiền
 
 note as GhiChu
   <b>QUY TẮC THANH TOÁN VÀ TOÀN VẸN DỮ LIỆU:</b>
-  1. Mọi đơn trực tuyến đều áp dụng thời hạn khóa tạm <b>10 phút</b> và chỉ chuyển sang <b>Thành công</b> khi xác thực đúng chữ ký bảo mật từ cổng thanh toán.
-  2. Cơ chế chống xử lý trùng lặp đảm bảo khi cổng thanh toán gửi phản hồi nhiều lần thì hệ thống không tạo lặp vé hay trừ kho nhiều lần.
-  3. Khi thanh toán thất bại hoặc phát hiện xung đột đặt trùng ghế, hệ thống đồng loạt nhả ghế về trống và cộng hoàn lại số lượng bắp nước đã giữ tạm.
+  1. Nếu IPN sai chữ ký bảo mật (HMAC-SHA256/SHA512), hệ thống từ chối ngay trước khi thay đổi trạng thái đơn; nếu ghế quá hạn giữ 10 phút lúc khởi tạo (<b>HOLD_EXPIRED</b>), API trả lỗi <b>HTTP 400</b>.
+  2. Cơ chế chống xử lý trùng lặp (<b>Idempotency</b>) áp dụng cho cả <b>Success</b> và <b>Failed</b>, đảm bảo callback gửi lại nhiều lần không tạo lặp vé hay hoàn kho nhiều lần.
+  3. Khi cổng báo thất bại hoặc phát hiện xung đột đặt trùng ghế (<i>unique_active_ticket</i>), hệ thống đánh dấu <b>Failed</b>, nhả ghế không xung đột, hoàn tồn kho bắp nước và hoàn số dư ví bên thứ 3.
 end note
 
 THAT_BAI -[hidden]-> GhiChu

@@ -1,4 +1,4 @@
-@startuml 15_huy_suat_chieu_khan_cap
+@startuml
 title SƠ ĐỒ HOẠT ĐỘNG: HỦY SUẤT CHIẾU KHẨN CẤP DO SỰ CỐ (DELETE /api/screenings/[id])
 skinparam conditionStyle insideDiamond
 skinparam defaultTextAlignment center
@@ -10,43 +10,45 @@ skinparam wrapWidth 180
 |Hệ thống|
 |Admin|
 start
-:Chọn quản lý suất chiếu;
-:Chọn suất chiếu gặp sự cố kỹ thuật / phòng chiếu;
-:Chọn hủy suất chiếu khẩn cấp\n(gọi DELETE /api/screenings/[id]);
+:Chọn chức năng Quản lý suất chiếu (/admin/screenings);
+:Chọn suất chiếu cần hủy / gặp sự cố kỹ thuật;
+:Chọn hủy suất chiếu (gọi DELETE /api/screenings/[id]);
 
 |Hệ thống|
-:Tìm suất chiếu và kiểm tra trạng thái;
-if (Còn hiệu lực?) then (Có)
+:Tìm suất chiếu và kiểm tra số lượng vé đã phát sinh;
+if (Suất chiếu tồn tại?) then (Có)
 else (Không)
-  :Thông báo không thể hủy suất chiếu đã kết thúc;
+  :Thông báo không tìm thấy suất chiếu (HTTP 404);
   stop
 endif
 
 |Hệ thống|
-:Hiển thị cảnh báo số lượng vé Valid bị ảnh hưởng;
+:Hiển thị hộp thoại xác nhận hủy suất chiếu\n(kèm số lượng vé Valid bị ảnh hưởng nếu có);
 
 |Admin|
-if (Xác nhận?) then (Có)
+if (Xác nhận hủy?) then (Có)
 else (Không)
   :Hủy thao tác;
   stop
 endif
 
 |Hệ thống|
-:Soft-close suất chiếu sang trạng thái ENDED\nvà ngừng bán vé;
-:Hủy toàn bộ vé đang ở trạng thái Valid sang Cancelled\n(giữ nguyên các vé đã Used);
-:Giải phóng toàn bộ ghế của suất chiếu về EMPTY;
-:Hoàn lại tồn kho Combo.stock cho các combo chưa nhận\n(OrderCombo.isDelivered = false);
-:Ghi nhận nhật ký kiểm toán (AuditLog);
-if (Thành công?) then (Có)
-  :Gửi email thông báo hủy vé & hoàn tiền mặt\n(sendTicketCancelledCashRefund) cho từng khách bị ảnh hưởng;
-  :Hiển thị kết quả xử lý sự cố và danh sách vé đã hủy;
-else (Không)
-  :Hoàn tác toàn bộ thay đổi (Rollback Transaction)\nvà thông báo thao tác thất bại;
+if (Suất chiếu đã có vé phát sinh?) then (Có:\nĐóng mềm & Hủy vé)
+  :Chuyển trạng thái Screening.status = 'ENDED'\nvà ngừng mở bán suất chiếu;
+  :Hủy toàn bộ vé đang Valid sang Cancelled\n(giữ nguyên các vé đã Used);
+  :Giải phóng toàn bộ ghế của suất chiếu về EMPTY;
+  if (Transaction thành công?) then (Có)
+    :Gửi email thông báo hủy vé & hoàn tiền\ncho từng khách hàng bị ảnh hưởng;
+    :Trả về kết quả đóng suất chiếu\nvà danh sách vé đã hủy;
+  else (Không)
+    :Hoàn tác toàn bộ thay đổi (Rollback Transaction)\nvà thông báo thao tác thất bại;
+  endif
+else (Không:\nChưa từng có vé)
+  :Xóa cứng suất chiếu và danh sách ghế trống\nliên quan khỏi cơ sở dữ liệu;
+  :Thông báo xóa suất chiếu thành công;
 endif
 
 |Admin|
-:Xem kết quả xử lý sự cố;
-
+:Xem kết quả xử lý suất chiếu;
 stop
 @enduml

@@ -41,8 +41,8 @@ deactivate UI
 
 AD -> UI : Truy cập trang Báo cáo chi tiết (/admin/reports)
 activate UI
-AD -> UI : Thiết lập bộ lọc (from_date, to_date, movie_id, room_number) & bấm "Xem báo cáo"
-UI -> API : GET /api/admin/reports/revenue?from_date=...&to_date=...&movie_id=...&room_number=...
+AD -> UI : Thiết lập bộ lọc (from_date, to_date, movie_id, room_number, channel: all | online | pos) & bấm "Xem báo cáo"
+UI -> API : GET /api/admin/reports/revenue?from_date=...&to_date=...&movie_id=...&room_number=...&channel=...
 activate API
 API -> API : Xác thực quyền hạn requireAuth(['ADMIN'])
 
@@ -50,20 +50,20 @@ alt Không phải quyền ADMIN
     API --> UI : 403 Forbidden { message: "Truy cập bị từ chối" }
     UI --> AD : Hiển thị cảnh báo từ chối truy cập
 else Quyền ADMIN hợp lệ
-    API -> DB : Truy vấn dữ liệu đối soát chi tiết:\n1. prisma.screening.findMany({ where: { startTime, movieId, room }, include: { movie, seats, tickets } })\n2. prisma.orderCombo.findMany({ where: { payment: { status: 'Success' } } })\n3. prisma.payment.findMany({ where: { status: 'Refunded' } })
+    API -> DB : Truy vấn suất chiếu kèm phim, ghế và vé + phương thức thanh toán:\nprisma.screening.findMany({\n  where: { startTime, movieId, room/roomNumber },\n  include: { movie, seats, tickets: { include: { payment: { select: { paymentMethod } } } } },\n  orderBy: { startTime: 'desc' }\n})
     activate DB
-    DB --> API : Trả về danh sách suất chiếu, vé, combo & giao dịch đã hoàn tiền
+    DB --> API : Trả về danh sách suất chiếu, sơ đồ ghế và vé kèm payment.paymentMethod
     deactivate DB
 
-    API -> API : Tính toán chỉ số tài chính & tỷ lệ lấp đầy:\n1. Net Ticket Revenue (Doanh thu vé thực thu: status IN ('Valid', 'Used'))\n2. Combo Revenue (Doanh thu bắp nước: Payment == 'Success')\n3. Actual Refunded Amount (Tiền đã hoàn thực tế: Payment == 'Refunded')\n4. Fill Rate % (Tỷ lệ lấp đầy ghế trên 50 ghế/phòng)
+    API -> API : Lọc vé theo kênh (channel):\n- online: ZaloPay / VNPay / Momo\n- pos: Cash / BankCard | all: toàn bộ vé\nTính chỉ số từng suất chiếu:\n1. net_revenue (vé Valid / Used)\n2. refunded_amount (vé Cancelled)\n3. gross_revenue = net_revenue + refunded_amount\n4. fill_rate % = (tickets_sold / 50 ghế) * 100
 
-    API --> UI : 200 OK\n{\n  netTicketRevenue, comboRevenue, actualRefundedAmount,\n  fillRate, screenings: ScreeningRevenueReportItem[]\n}
+    API --> UI : 200 OK\n{ success: true, data: ScreeningRevenueReportItem[] }
     deactivate API
 
     alt Không có dữ liệu suất chiếu / giao dịch trong kỳ
-        UI --> AD : Hiển thị trạng thái rỗng "Không có giao dịch nào trong khoảng thời gian đã chọn"
+        UI --> AD : Hiển thị trạng thái rỗng "Không có suất chiếu nào phù hợp với bộ lọc đã chọn"
     else Có dữ liệu doanh thu
-        UI --> AD : Render các thẻ KPI tài chính (Net Ticket Revenue, Combo Revenue,\nActual Refunded Amount, Fill Rate %) & Bảng đối soát chi tiết từng suất chiếu
+        UI --> AD : Render các thẻ KPI tài chính (net_revenue, gross_revenue,\nrefunded_amount, fill_rate %) & Bảng đối soát chi tiết từng suất chiếu
 
         opt Quản trị viên xuất file báo cáo
             AD -> UI : Bấm nút "Xuất báo cáo CSV"

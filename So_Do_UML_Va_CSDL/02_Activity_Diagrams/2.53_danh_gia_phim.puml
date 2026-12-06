@@ -1,80 +1,87 @@
-@startuml 04_danh_gia_phim
-title SƠ ĐỒ HOẠT ĐỘNG: ĐÁNH GIÁ VÀ QUẢN LÝ ĐÁNH GIÁ PHIM (MOVIE REVIEWS)
+@startuml
+title SƠ ĐỒ HOẠT ĐỘNG: ĐÁNH GIÁ VÀ KIỂM DUYỆT ĐÁNH GIÁ PHIM (MOVIE REVIEWS)
 skinparam conditionStyle insideDiamond
 skinparam defaultTextAlignment center
 skinparam shadowing false
 skinparam monochrome true
 skinparam wrapWidth 180
 
-|Khách hàng|
+|Khách hàng / Quản trị viên|
 |Hệ thống|
-|Admin|
 
-|Khách hàng|
+|Khách hàng / Quản trị viên|
 start
-if (Người thực hiện?) then (Khách hàng)
-  :Mở trang chi tiết phim;
+if (Vai trò thực hiện?) then (Quản trị viên:\nKiểm duyệt đánh giá)
+  :Truy cập trang Quản lý đánh giá (/admin/reviews);
 
   |Hệ thống|
-  :Hiển thị thông tin phim, điểm đánh giá\ntrung bình và danh sách đánh giá;
+  :Tải danh sách toàn bộ đánh giá kèm thông tin\nphim và người dùng;
 
-  |Khách hàng|
-  :Chọn chức năng gửi đánh giá;
+  |Khách hàng / Quản trị viên|
+  :Kiểm tra nội dung các đánh giá;
+  if (Phát hiện đánh giá vi phạm?) then (Có:\nNội dung không phù hợp)
+    :Chọn xóa đánh giá vi phạm\n(gọi DELETE /api/reviews/[id]);
 
-  |Hệ thống|
-  if (Đã đăng nhập?) then (Chưa)
-    :Thông báo yêu cầu đăng nhập\nvà chuyển sang trang /login;
-    |Khách hàng|
-    :Đăng nhập tài khoản;
-  else (Rồi)
-  endif
-
-  |Khách hàng|
-  :Chọn số sao từ 1 đến 5\nvà viết bình luận (tối đa 1000 ký tự);
-  :Gửi đánh giá;
-
-  |Hệ thống|
-  :Kiểm tra dữ liệu đánh giá;
-  while (Hợp lệ?) is (Không)
-    :Thông báo lỗi và yêu cầu nhập lại;
-    |Khách hàng|
-    :Điều chỉnh số sao hoặc bình luận;
-    :Gửi lại đánh giá;
     |Hệ thống|
-    :Kiểm tra lại dữ liệu đánh giá;
-  endwhile (Có)
+    :Xóa cứng bản ghi đánh giá khỏi CSDL;
+    :Tính lại điểm đánh giá trung bình của phim;
+    :Thông báo xóa đánh giá thành công;
 
-  if (Đã đánh giá?) then (Rồi:\nCập nhật cũ)
-    :Ghi đè số sao và bình luận cũ;
-  else (Chưa:\nTạo mới)
-    :Tạo bản ghi đánh giá mới;
-  endif
-  :Tính lại điểm đánh giá trung bình của phim\n(làm tròn 1 chữ số thập phân);
-  :Cập nhật điểm trung bình lên danh sách phim;
-  :Thông báo gửi đánh giá thành công;
-
-  |Khách hàng|
-  :Xem kết quả đánh giá vừa gửi;
-  stop
-
-else (Admin)
-  |Admin|
-  :Truy cập trang chi tiết phim;
-  :Xem danh sách các đánh giá của phim;
-
-  if (Vi phạm?) then (Có:\nNội dung không phù hợp)
-    :Chọn xóa đánh giá vi phạm;
-    |Hệ thống|
-    :Xóa đánh giá khỏi hệ thống;
-    :Tính lại điểm đánh giá trung bình;
-    :Thông báo xóa thành công;
-    |Admin|
-    :Cập nhật lại danh sách đánh giá;
+    |Khách hàng / Quản trị viên|
+    :Xem danh sách đánh giá đã cập nhật;
   else (Không:\nĐánh giá hợp lệ)
+    |Khách hàng / Quản trị viên|
+    :Giữ nguyên danh sách đánh giá;
   endif
 
-  |Admin|
   :Hoàn tất kiểm duyệt đánh giá;
   stop
+
+else (Khách hàng:\nGửi đánh giá)
 endif
+
+|Khách hàng / Quản trị viên|
+:Mở trang chi tiết phim (/movies/[slug]);
+
+|Hệ thống|
+:Hiển thị thông tin phim, điểm đánh giá\ntrung bình và danh sách đánh giá;
+
+|Khách hàng / Quản trị viên|
+:Chọn chức năng gửi đánh giá;
+
+|Hệ thống|
+if (Đã đăng nhập?) then (Chưa)
+  :Thông báo yêu cầu đăng nhập\nvà chuyển sang trang /login;
+  |Khách hàng / Quản trị viên|
+  :Đăng nhập tài khoản Khách hàng;
+else (Rồi)
+endif
+
+|Khách hàng / Quản trị viên|
+:Chọn số sao từ 1 đến 5\nvà viết bình luận (tối đa 1000 ký tự);
+:Gửi đánh giá (POST /api/reviews);
+
+|Hệ thống|
+:Kiểm tra dữ liệu đánh giá;
+while (Hợp lệ?) is (Không)
+  :Thông báo lỗi và yêu cầu nhập lại;
+  |Khách hàng / Quản trị viên|
+  :Điều chỉnh số sao hoặc bình luận;
+  :Gửi lại đánh giá;
+  |Hệ thống|
+  :Kiểm tra lại dữ liệu đánh giá;
+endwhile (Có)
+
+if (Đã đánh giá phim này?) then (Rồi:\nCập nhật cũ)
+  :Cập nhật lại số sao và bình luận cũ;
+else (Chưa:\nTạo mới)
+  :Tạo bản ghi đánh giá mới trong CSDL;
+endif
+:Tính lại điểm đánh giá trung bình của phim\n(làm tròn 1 chữ số thập phân);
+:Cập nhật điểm trung bình lên thông tin phim;
+:Thông báo gửi đánh giá thành công;
+
+|Khách hàng / Quản trị viên|
+:Xem kết quả đánh giá vừa gửi;
+stop
 @enduml

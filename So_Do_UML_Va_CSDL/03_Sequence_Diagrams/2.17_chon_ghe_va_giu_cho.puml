@@ -42,13 +42,13 @@ alt Chọn vượt quá 8 ghế (seat_ids.length > MAX_SEATS)
     UI --> A: Hiển thị cảnh báo chỉ được chọn tối đa 8 ghế/lần
     deactivate UI
 else Số lượng ghế hợp lệ (1..8 ghế)
-    C -> DB: Lazy Release ghế quá hạn 10 phút &\nAtomic updateMany WHERE id IN seat_ids AND status = 'EMPTY'\nSET status = 'RESERVED', reservedBy = userId, reservedUntil = NOW() + 10 phút (BR-01)
+    C -> DB: Lazy Release ghế quá hạn 10 phút &\nAtomic updateMany WHERE id IN seat_ids AND status = 'EMPTY'\nSET status = 'RESERVED', reservedUntil = NOW() + 10 phút (BR-01)
     activate DB
     DB --> C: Trả về số bản ghi cập nhật (count)
     deactivate DB
 
     alt Có ghế không khả dụng (count < seat_ids.length -> Đã RESERVED hoặc OCCUPIED)
-        C --> UI: 409 Conflict (Ghế không khả dụng, yêu cầu chọn ghế khác)
+        C --> UI: 400 Bad Request { code: 'SEAT_ALREADY_RESERVED' } (Ghế không khả dụng, yêu cầu chọn ghế khác)
         activate UI
         UI --> A: Hiển thị thông báo ghế đã có người giữ hoặc đặt
         deactivate UI
@@ -68,7 +68,7 @@ opt Khách hàng đổi ý bỏ chọn ghế hoặc quay lại bước trước
     activate UI
     UI -> C: POST /api/seats/release\n{ screening_id, seat_ids: [...] }
     activate C
-    C -> DB: Giải phóng ghế về trạng thái trống:\nupdateMany WHERE id IN seat_ids AND reservedBy = userId\nSET status = 'EMPTY', reservedBy = null, reservedUntil = null
+    C -> DB: Giải phóng ghế về trạng thái trống:\nupdateMany WHERE id IN seat_ids AND status = 'RESERVED'\nSET status = 'EMPTY', reservedUntil = null
     activate DB
     DB --> C: Xác nhận giải phóng ghế
     deactivate DB

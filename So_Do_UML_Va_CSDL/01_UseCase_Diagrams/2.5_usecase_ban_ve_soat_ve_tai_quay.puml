@@ -1,6 +1,7 @@
 @startuml
-title Sơ đồ Use Case - Bán Vé & Soát Vé Tại Quầy (POS)
+title Sơ đồ Use Case - Bán Vé, Bán Combo & Soát Vé Tại Quầy (POS)
 left to right direction
+skinparam dpi 180
 skinparam shadowing false
 skinparam packageStyle rectangle
 skinparam usecase {
@@ -11,32 +12,38 @@ skinparam usecase {
 
 actor "Nhân viên" as Staff
 
-rectangle "Hệ thống bán vé & soát vé xem phim tại quầy" {
+rectangle "Hệ thống bán vé & vận hành tại quầy (POS)" {
   usecase "Bán vé xem phim tại quầy" as UC_Sell
   usecase "Chọn suất chiếu" as UC_Showtime
   usecase "Chọn ghế" as UC_Seat
-  usecase "Thu tiền & in vé" as UC_PayPrint
+  usecase "Thu tiền & in vé\n(Tiền mặt / ZaloPay QR)" as UC_PayPrint
   usecase "Tìm/gắn khách theo SĐT - Email" as UC_FindCustomer
   usecase "Bán combo kèm vé" as UC_Combo
-  usecase "Áp dụng voucher" as UC_Voucher
+
+  usecase "Bán combo độc lập tại quầy" as UC_SellComboOnly
+  usecase "Chọn combo & thu tiền tại quầy" as UC_ComboPay
 
   usecase "Soát vé xem phim" as UC_Checkin
   usecase "Kiểm tra vé hợp lệ" as UC_Validate
   usecase "Cho phép vào rạp" as UC_AllowEntry
-  usecase "Giao combo\n(chuyển trạng thái sang đã nhận)" as UC_DeliverCombo
+
+  usecase "Giao nhận combo online\n(chuyển trạng thái sang đã nhận)" as UC_DeliverCombo
 }
 
 Staff --> UC_Sell
+Staff --> UC_SellComboOnly
 Staff --> UC_Checkin
+Staff --> UC_DeliverCombo
 
 UC_Sell ..> UC_Showtime : <<include>>
 UC_Sell ..> UC_Seat : <<include>>
 UC_Sell ..> UC_PayPrint : <<include>>
-UC_FindCustomer ..> UC_Sell : <<extend>>
-UC_Combo ..> UC_Sell : <<extend>>
-UC_Voucher ..> UC_Sell : <<extend>>
+UC_Sell <.. UC_FindCustomer : <<extend>>
+UC_Sell <.. UC_Combo : <<extend>>
+
+UC_SellComboOnly ..> UC_ComboPay : <<include>>
+UC_SellComboOnly <.. UC_FindCustomer : <<extend>>
 
 UC_Checkin ..> UC_Validate : <<include>>
 UC_Checkin ..> UC_AllowEntry : <<include>>
-UC_DeliverCombo ..> UC_Checkin : <<extend>>
 @enduml

@@ -31,9 +31,9 @@ activate KH
 KH -> NV : Yêu cầu mua lẻ combo bắp nước & số lượng
 NV -> UI : Chọn các gói combo, số lượng và nhập SĐT/Email khách (nếu là thành viên)
 
-NV -> UI : Chọn hình thức thanh toán (Tiền mặt / Chuyển khoản tại quầy)
+NV -> UI : Chọn hình thức thanh toán (Cash / ZaloPay tại quầy)
 NV -> KH : Báo tổng số tiền cần thanh toán
-KH -> NV : Thanh toán tiền mặt hoặc chuyển khoản thành công
+KH -> NV : Thanh toán tiền mặt (Cash) hoặc ZaloPay thành công
 NV -> UI : Bấm nút "Xác nhận đã thu tiền & Xuất hóa đơn"
 
 UI -> API : POST /api/staff/pos/combos\n{ items: [{ comboId, quantity }], customerPhoneOrEmail, paymentMethod }

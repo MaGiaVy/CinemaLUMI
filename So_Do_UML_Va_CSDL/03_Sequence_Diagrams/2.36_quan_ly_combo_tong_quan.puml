@@ -27,7 +27,7 @@ deactivate C
 UI --> A: Hiển thị bảng combo, đơn giá, tồn kho (stock) và trạng thái (ComboStatus)
 deactivate UI
 
-alt Quản trị viên chọn Thêm combo mới (UC-17)
+alt Quản trị viên chọn Thêm combo mới (UC-21)
     A -> UI: Bấm nút "Thêm combo mới"
     activate UI
     UI --> A: Hiển thị form Thêm combo mới (name, price, description, stock, status: ACTIVE)
@@ -67,31 +67,41 @@ else Quản trị viên chọn Sửa thông tin / Cập nhật tồn kho combo
     deactivate C
     UI --> A: Hiển thị Toast cập nhật thành công
     deactivate UI
-else Quản trị viên chọn Ngừng bán / Xóa combo (ComboStatus: ACTIVE <-> INACTIVE)
-    A -> UI: Chọn combo & bấm nút "Ngừng bán / Xóa"
+else Quản trị viên chọn Ngừng bán / Xóa combo (ComboStatus: ACTIVE <-> INACTIVE - UC-21)
+    A -> UI: Chọn combo & bấm nút "Ngừng bán" hoặc "Xóa"
     activate UI
-    UI -> C: PUT /api/combos/[id] ({ status: 'INACTIVE' }) hoặc DELETE /api/combos/[id]
-    activate C
-    C -> C: Kiểm tra quyền hạn requireAuth(['ADMIN'])
-    C -> DB: Kiểm tra lịch sử đơn hàng:\nprisma.orderCombo.count({ where: { comboId } })
-    activate DB
-    DB --> C: Số lượng đơn hàng đã mua combo (orderComboCount)
-    deactivate DB
-    alt Đã có lịch sử đơn hàng (orderCombos > 0) -> Chuyển sang INACTIVE (Soft Delete)
+    alt Quản trị viên chọn Ngừng bán (Chuyển trạng thái INACTIVE)
+        UI -> C: PUT /api/combos/[id] ({ status: 'INACTIVE' }, kèm JWT ADMIN)
+        activate C
+        C -> C: Kiểm tra quyền hạn requireAuth(['ADMIN'])
         C -> DB: prisma.combo.update({ where: { id: comboId }, data: { status: 'INACTIVE' } })
         activate DB
         DB --> C: Xác nhận cập nhật status = 'INACTIVE'
         deactivate DB
         C --> UI: 200 OK (Đã chuyển sang trạng thái ngừng bán INACTIVE)
-    else Chưa có đơn hàng nào -> Cho phép xóa cứng hoặc chuyển INACTIVE
-        C -> DB: prisma.combo.delete({ where: { id: comboId } })
+        deactivate C
+        UI --> A: Hiển thị Toast thành công & cập nhật trạng thái INACTIVE
+    else Quản trị viên chọn Xóa combo (DELETE)
+        UI -> C: DELETE /api/combos/[id] (kèm JWT ADMIN)
+        activate C
+        C -> C: Kiểm tra quyền hạn requireAuth(['ADMIN'])
+        C -> DB: Kiểm tra lịch sử đơn hàng:\nprisma.orderCombo.count({ where: { comboId } })
         activate DB
-        DB --> C: Xác nhận xóa bản ghi combo
+        DB --> C: Số lượng đơn hàng đã mua combo (orderComboCount)
         deactivate DB
-        C --> UI: 200 OK
+        alt Đã có lịch sử đơn hàng (orderComboCount > 0) -> Chặn xóa
+            C --> UI: 400 Bad Request (COMBO_HAS_ORDERS:\nChặn xóa, hướng dẫn dùng PUT /api/combos/[id] chuyển status = 'INACTIVE')
+            UI --> A: Hiển thị cảnh báo không thể xóa & gợi ý chuyển sang Ngừng bán (INACTIVE)
+        else Chưa có đơn hàng nào (orderComboCount == 0) -> Cho phép xóa
+            C -> DB: prisma.combo.delete({ where: { id: comboId } })
+            activate DB
+            DB --> C: Xác nhận xóa bản ghi combo
+            deactivate DB
+            C --> UI: 200 OK (Đã xóa combo thành công)
+            UI --> A: Hiển thị Toast thành công & làm mới danh sách combo
+        end
+        deactivate C
     end
-    deactivate C
-    UI --> A: Hiển thị Toast thành công & làm mới danh sách combo
     deactivate UI
 end
 deactivate A

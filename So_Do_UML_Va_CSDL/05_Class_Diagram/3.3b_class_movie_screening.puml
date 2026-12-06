@@ -7,6 +7,9 @@ skinparam roundcorner 4
 skinparam linetype ortho
 skinparam defaultFontName "Segoe UI", Arial, sans-serif
 skinparam defaultFontSize 12
+skinparam ArrowThickness 1.6
+skinparam nodesep 50
+skinparam ranksep 55
 
 skinparam class {
     BackgroundColor #FFFFFF
@@ -36,7 +39,7 @@ class Movie {
     + getActiveScreenings(): List<Screening>
     + calculateAverageRating(): Decimal
     + updateStatus(newStatus: MovieStatus): Void
-    + softDelete(): Void
+    + endShowing(): Void
 }
 
 class Screening {
@@ -67,6 +70,13 @@ class Seat {
     + markAsOccupied(): Void
 }
 
+class Ticket {
+    - id: Int
+    - ticketType: String
+    - price: Decimal
+    - status: TicketStatus
+}
+
 class Pricing {
     - id: Int
     - ticketType: String
@@ -74,7 +84,7 @@ class Pricing {
     - percentage: Int
     - basePrice: Decimal
     - description: String
-    + calculateFinalPrice(basePrice: Decimal, seatType: SeatType): Decimal
+    + calculateTicketPrice(basePrice: Decimal, percentage: Int, quantity: Int): Decimal
 }
 
 enum MovieStatus {
@@ -102,9 +112,11 @@ enum SeatStatus {
     OCCUPIED
 }
 
-Screening "0..*" o-- "1" Movie : chiếu phim
+Movie "1" *-- "0..*" Screening : chiếu phim
 Screening "1" *-- "50" Seat : sở hữu
-Screening "0..*" ..> "1" Pricing : tham chiếu tỷ lệ giá
+Screening "0..1" -- "0..*" Ticket : phát hành
+Seat "0..1" -- "0..*" Ticket : đặt ghế (tối đa 1 vé hiệu lực)
+Ticket ..> Pricing : tra cứu tỷ lệ giá
 Movie ..> MovieStatus
 Screening ..> ScreeningStatus
 Seat ..> SeatType

@@ -1,0 +1,20 @@
+\chapter{KẾT LUẬN VÀ HƯỚNG MỞ RỘNG}
+\section{Kết luận}
+Qua quá trình phân tích, thiết kế và cài đặt đồ án Hệ thống quản lý bán vé xem phim LumiCinema, Nhóm 10 đã hoàn thành trọn vẹn các mục tiêu đặt ra:
+
+\noindent\textbullet\ Hồ sơ Phân tích Thiết kế chuẩn mực: Hoàn thiện bộ tài liệu gồm Bảng khảo sát thu thập yêu cầu, Sơ đồ BFD, 10 sơ đồ Use Case kèm 25 bảng đặc tả chi tiết, 38 sơ đồ Sequence, 17 lược đồ Activity thống nhất swimlane, 6 sơ đồ State, Sơ đồ Lớp (22 lớp), ERD \& RDM (12 bảng, 10 Enum) và 22 màn hình giao diện kèm bảng Thành phần -- Biến cố.
+
+\noindent\textbullet\ Phần mềm vận hành thực tế: Đáp ứng đầy đủ nghiệp vụ cho 3 nhóm người dùng (Khách hàng, Nhân viên quầy, Admin) trên 2 kênh Online và POS, đóng gói hoàn chỉnh bằng Docker Compose.
+
+\section{Hạn chế hiện tại}
+\noindent\textbullet\ Quy mô một rạp duy nhất: Hệ thống hiện thiết kế cố định cho 5 phòng chiếu $\times$ 50 ghế cùng loại Standard, chưa tách nhiều chi nhánh rạp hoặc phân hạng ghế VIP/Couple theo phòng.
+
+\noindent\textbullet\ Cổng thanh toán mô phỏng nội bộ: Cổng ZaloPay và VNPay đang vận hành ở chế độ Sandbox/Mock nội bộ có quản lý số dư ví phục vụ kiểm thử, chưa kết nối tài khoản merchant ngân hàng thật.
+
+\section{Hướng phát triển mở rộng}
+1. Mở rộng chuỗi đa chi nhánh rạp: Bổ sung thực thể Rạp/Chi nhánh, hỗ trợ cấu hình sơ đồ ghế động (Standard, VIP, Couple) và biểu giá theo khung giờ.
+
+2. Kết nối thanh toán thực tế \& Ứng dụng di động: Tích hợp API chính thức của VNPay/ZaloPay và xây dựng ứng dụng di động cho phép quét mã QR trực tiếp bằng camera tại cổng soát vé.
+
+3. Chương trình thành viên \& Gợi ý phim thông minh: Tích điểm đổi thưởng theo hạng mức khách hàng và gợi ý lịch chiếu phù hợp theo lịch sử đặt vé.
+

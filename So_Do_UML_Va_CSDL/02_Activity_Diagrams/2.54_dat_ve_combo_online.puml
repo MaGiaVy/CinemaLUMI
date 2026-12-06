@@ -1,4 +1,4 @@
-@startuml 05_dat_ve_combo_online
+@startuml
 title SƠ ĐỒ HOẠT ĐỘNG: ĐẶT VÉ VÀ MUA COMBO ONLINE (ONLINE BOOKING)
 skinparam conditionStyle insideDiamond
 skinparam defaultTextAlignment center
@@ -8,14 +8,13 @@ skinparam wrapWidth 180
 
 |Khách hàng|
 |Hệ thống|
-|Cổng thanh toán|
 
 |Khách hàng|
 start
 :Chọn phim và suất chiếu;
 
 |Hệ thống|
-:Hiển thị sơ đồ ghế (A1-E10)\nvà trạng thái ghế;
+:Hiển thị sơ đồ ghế (A1-E10)\nvà trạng thái từng ghế;
 
 |Khách hàng|
 :Chọn ghế (tối đa 8 ghế)\nvà chọn loại vé (Thường / Trẻ em);
@@ -35,29 +34,39 @@ while (Ghế khả dụng?) is (Không)
   :Kiểm tra lại trạng thái ghế;
 endwhile (Có)
 
-:Khóa giữ ghế trong 10 phút;
+:Khóa giữ ghế (RESERVED) trong 10 phút;
 
 |Khách hàng|
 if (Chọn mua Combo?) then (Có)
-  :Chọn combo bắp nước và số lượng;
-  |Hệ thống|
-  if (Còn đủ tồn kho?) then (Có)
-    :Tạm giữ tồn kho combo (10 phút);
-  else (Không)
-    :Thông báo hết hàng;
-  endif
+  repeat
+    :Chọn combo bắp nước và số lượng;
+    |Hệ thống|
+    if (Còn đủ tồn kho?) then (Có)
+      :Tạm giữ tồn kho combo (10 phút);
+      break
+    else (Không)
+      :Thông báo combo hết hàng / không đủ tồn kho;
+      |Khách hàng|
+    endif
+  repeat while (Chọn lại combo khác?) is (Có)
+  -> Bỏ qua combo;
 else (Không)
 endif
 
 |Khách hàng|
 if (Sử dụng Voucher?) then (Có)
-  :Nhập mã giảm giá;
-  |Hệ thống|
-  if (Mã hợp lệ?) then (Có)
-    :Áp dụng giảm giá trên tiền vé;
-  else (Không)
-    :Thông báo mã không hợp lệ;
-  endif
+  repeat
+    :Nhập mã giảm giá (Coupon);
+    |Hệ thống|
+    if (Mã hợp lệ?) then (Có)
+      :Áp dụng giảm giá trên tiền vé;
+      break
+    else (Không)
+      :Thông báo mã voucher không hợp lệ\nhoặc không đủ điều kiện áp dụng;
+      |Khách hàng|
+    endif
+  repeat while (Nhập lại mã khác?) is (Có)
+  -> Bỏ qua voucher;
 else (Không)
 endif
 
@@ -69,28 +78,23 @@ endif
 :Chọn cổng thanh toán\n(ZaloPay / VNPay) và xác nhận;
 
 |Hệ thống|
-:Tạo giao dịch chờ thanh toán\nvà chuyển hướng sang cổng thanh toán;
-
-|Cổng thanh toán|
-:Hiển thị giao diện thanh toán;
+:Tạo giao dịch chờ thanh toán (Pending),\nchuyển hướng sang cổng ZaloPay/VNPay\nvà hiển thị giao diện thanh toán;
 
 |Khách hàng|
-:Thực hiện xác thực và thanh toán;
-
-|Cổng thanh toán|
-:Xử lý trừ tiền và phản hồi kết quả;
+:Thực hiện xác thực và thanh toán\ntrên cổng ZaloPay/VNPay;
 
 |Hệ thống|
-:Kiểm tra kết quả và thời hạn giữ chỗ (10 phút);
+:Nhận kết quả xác nhận (IPN/Callback)\ntừ cổng ZaloPay/VNPay và kiểm tra hạn giữ chỗ (10 phút);
 if (Thanh toán thành công & Còn hạn giữ chỗ?) then (Có)
-  :Cập nhật trạng thái vé (Valid)\nvà đổi trạng thái ghế (OCCUPIED);
+  :Cập nhật Payment = Success, tạo vé (Valid)\nvà chuyển trạng thái ghế sang OCCUPIED;
   :Xác nhận đơn combo và ghi nhận lượt dùng voucher;
   :Tạo mã QR vé điện tử và gửi thông báo thành công;
   |Khách hàng|
   :Nhận vé xem phim điện tử kèm mã QR;
   stop
 else (Không - Thất bại hoặc Quá hạn 10 phút)
-  :Hủy giao dịch, giải phóng ghế\nvà hoàn tồn kho combo;
+  |Hệ thống|
+  :Cập nhật Payment = Failed, giải phóng ghế\nvà hoàn tồn kho combo tạm giữ;
   :Hiển thị thông báo giao dịch thất bại;
   |Khách hàng|
   :Nhận thông báo thanh toán không thành công;

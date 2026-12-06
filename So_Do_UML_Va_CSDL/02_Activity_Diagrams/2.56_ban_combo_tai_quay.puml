@@ -1,4 +1,4 @@
-@startuml 07_ban_combo_tai_quay
+@startuml
 title SƠ ĐỒ HOẠT ĐỘNG: BÁN COMBO BẮP NƯỚC TẠI QUẦY (POS COMBO SALES)
 skinparam conditionStyle insideDiamond
 skinparam defaultTextAlignment center
@@ -40,7 +40,7 @@ else (Không)
 endif
 
 |Nhân viên|
-:Chọn hình thức thanh toán\n(Tiền mặt hoặc quét mã chuyển khoản QR);
+:Chọn hình thức thanh toán\n(Tiền mặt hoặc ZaloPay QR);
 :Thu tiền từ khách;
 if (Đã thu?) then (Có)
   |Hệ thống|

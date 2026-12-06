@@ -62,11 +62,6 @@ else Quyền ADMIN hợp lệ
         DB --> API : Xác nhận cập nhật movies.rating mới
         deactivate DB
 
-        API -> DB : Ghi AuditLog hành động kiểm duyệt của Admin (NFR-INT-02)
-        activate DB
-        DB --> API : Xác nhận lưu log thành công
-        deactivate DB
-
         API --> UI : 200 OK\n{ success: true, message: "Đã xóa bình luận", newRating }
         UI --> AD : Hiển thị Toast thông báo thành công & làm mới danh sách đánh giá
     end

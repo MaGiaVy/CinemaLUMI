@@ -1,4 +1,4 @@
-@startuml 03_dang_xuat
+@startuml
 title SƠ ĐỒ HOẠT ĐỘNG: ĐĂNG XUẤT HỆ THỐNG (LOGOUT / SIGN OUT)
 skinparam conditionStyle insideDiamond
 skinparam defaultTextAlignment center
@@ -26,7 +26,6 @@ if (Xác nhận đăng xuất?) then (Hủy bỏ:\nGiữ nguyên phiên)
 else (Đồng ý)
   |Hệ thống|
   :Vô hiệu hóa JWT Token & xóa Cookie phiên;
-  :Ghi nhận nhật ký đăng xuất (Audit Log);
   :Xóa dữ liệu phiên lưu cục bộ & cập nhật Navbar;
   :Hiển thị thông báo "Đăng xuất thành công!"\nvà điều hướng về Trang chủ (/);
 

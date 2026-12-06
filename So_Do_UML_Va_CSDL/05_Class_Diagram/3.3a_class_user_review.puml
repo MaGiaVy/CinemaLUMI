@@ -7,6 +7,9 @@ skinparam roundcorner 4
 skinparam linetype ortho
 skinparam defaultFontName "Segoe UI", Arial, sans-serif
 skinparam defaultFontSize 12
+skinparam ArrowThickness 1.6
+skinparam nodesep 55
+skinparam ranksep 60
 
 skinparam class {
     BackgroundColor #FFFFFF
@@ -58,18 +61,20 @@ class Review {
     - comment: String
     - createdAt: DateTime
     + createReview(userId: Int, movieId: Int, rating: Int, comment: String): Boolean
-    + hideReview(): Void
+    + deleteReview(): Void
 }
 
 class AuditLog <<DTO>> {
-    - id: Int
-    - actorId: Int
     - action: String
-    - targetEntity: String
-    - targetId: Int
-    - metadata: String
-    - createdAt: DateTime
-    + recordLog(actorId: Int, action: String, targetEntity: String, targetId: Int, metadata: String): Void
+    - ticketId: Int
+    - customerId: Int
+    - screeningId: Int?
+    - seatCode: String?
+    - refundAmount: Decimal
+    - refundMethod: String
+    - reason: String
+    - staffId: String?
+    - timestamp: DateTime
 }
 
 enum Role {
@@ -81,8 +86,8 @@ enum Role {
 User <|-- Customer
 User <|-- Staff
 User <|-- Admin
-User "1" o-- "0..*" Review : tạo bởi
-User "1" o-- "0..*" AuditLog : thực thi
+User "1" -- "0..*" Review : viết đánh giá
+Staff ..> AuditLog : sinh log JSON
 User ..> Role : sử dụng
 
 @enduml

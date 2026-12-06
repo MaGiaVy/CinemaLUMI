@@ -1,4 +1,4 @@
-@startuml state_screening
+@startuml
 skinparam monochrome true
 skinparam style strictuml
 skinparam shadowing false
@@ -8,7 +8,7 @@ skinparam roundCorner 8
 skinparam padding 6
 skinparam nodesep 55
 skinparam ranksep 65
-skinparam ArrowThickness 1.2
+skinparam ArrowThickness 1.4
 skinparam state {
     BorderThickness 1.5
     AttributeFontSize 11
@@ -35,34 +35,34 @@ state "Đã kết thúc / Lưu trữ\n(ENDED)" as DA_KET_THUC {
 }
 DA_KET_THUC : entry / Đóng suất chiếu; bảo toàn dữ liệu vé và doanh thu
 
-state "Đã hủy\n(CANCELLED)" as DA_HUY {
+state "Đã hủy (Dự phòng)\n(CANCELLED)" as DA_HUY {
 }
-DA_HUY : entry / Dừng phục vụ suất chiếu theo trạng thái hủy dự phòng của lược đồ
+DA_HUY : entry / Trạng thái hủy dự phòng khai báo sẵn trong enum ScreeningStatus
 
 [*] --> SAP_CHIEU : Quản trị viên tạo suất chiếu mới\n[Không trùng lịch phòng chiếu tính cả 15 phút dọn phòng]\n/ Khởi tạo suất chiếu và 50 ghế trống
 
-SAP_CHIEU --> DANG_CHIEU : Đến giờ bắt đầu chiếu hoặc Quản trị viên cập nhật\n[Thời gian hiện tại >= giờ bắt đầu]\n/ Chuyển sang trạng thái Đang chiếu
+SAP_CHIEU --> DANG_CHIEU : Quản trị viên/Vận hành cập nhật mở chiếu (PUT)\n[Đến khung giờ chiếu hoặc cần chuyển trạng thái vận hành]\n/ Chuyển sang trạng thái Đang chiếu (SHOWING)
 
-DANG_CHIEU --> DA_KET_THUC : Hết thời lượng chiếu hoặc Quản trị viên kết thúc suất\n[Thời gian hiện tại >= giờ kết thúc]\n/ Đóng suất chiếu và chốt thống kê doanh thu
+DANG_CHIEU --> DA_KET_THUC : Quản trị viên/Vận hành cập nhật kết thúc (PUT)\n[Hết thời lượng chiếu hoặc đóng suất vận hành]\n/ Đóng suất chiếu (ENDED) và chốt thống kê doanh thu
 
-SAP_CHIEU --> DA_KET_THUC : Quản trị viên xóa/đóng suất chiếu ĐÃ có vé bán ra\n[Có ít nhất 1 vé liên kết trong cơ sở dữ liệu]\n/ Chuyển suất sang ENDED; hủy các vé Hợp lệ để hoàn 100%,\n  giữ nguyên vé Đã sử dụng và giải phóng toàn bộ ghế
+SAP_CHIEU --> DA_KET_THUC : Quản trị viên xóa/đóng suất chiếu ĐÃ có vé bán ra\n[Có ít nhất 1 vé liên kết trong cơ sở dữ liệu]\n/ Chuyển suất sang ENDED; hủy các vé Valid để hoàn 100%,\n  giữ nguyên vé Used và reset ghế về EMPTY để đồng bộ
 
-DANG_CHIEU --> DA_KET_THUC : Quản trị viên xóa/đóng khẩn cấp suất Đang chiếu có vé\n[Đã có vé bán ra]\n/ Hủy các vé Hợp lệ còn lại, giải phóng ghế và lưu trữ ENDED
+DANG_CHIEU --> DA_KET_THUC : Quản trị viên xóa/đóng khẩn cấp suất Đang chiếu có vé\n[Đã có vé bán ra]\n/ Hủy các vé Valid còn lại, reset ghế về EMPTY và lưu trữ ENDED
 
-SAP_CHIEU --> [*] : Quản trị viên xóa suất chiếu CHƯA từng bán vé\n[Không có vé nào liên kết]\n/ Xóa vĩnh viễn suất chiếu cùng danh sách ghế
+SAP_CHIEU --> [*] : Quản trị viên xóa suất chiếu CHƯA từng bán vé\n[Không có vé nào liên kết]\n/ Xóa vĩnh viễn suất chiếu cùng 50 ghế
 
-SAP_CHIEU --> DA_HUY : Kích hoạt hủy khẩn cấp theo lược đồ\n[Sự cố kỹ thuật trước giờ chiếu]\n/ Dừng bán vé và hoàn tiền 100%
+SAP_CHIEU --> DA_HUY : Nhánh hủy dự phòng theo lược đồ CSDL\n[Sự cố kỹ thuật trước giờ chiếu (chưa kích hoạt ở API hiện tại)]\n/ Dừng bán vé và hoàn tiền 100%
 
-DANG_CHIEU --> DA_HUY : Dừng chiếu khẩn cấp theo lược đồ\n[Sự cố kỹ thuật giữa suất chiếu]\n/ Ngừng chiếu và hoàn tiền 100%
+DANG_CHIEU --> DA_HUY : Nhánh dừng chiếu dự phòng theo lược đồ CSDL\n[Sự cố kỹ thuật giữa suất chiếu (chưa kích hoạt ở API hiện tại)]\n/ Ngừng chiếu và hoàn tiền 100%
 
 DA_KET_THUC --> [*] : Hoàn tất lưu trữ lịch sử suất chiếu
-DA_HUY --> [*] : Hoàn tất đóng suất chiếu do sự cố
+DA_HUY --> [*] : Hoàn tất đóng suất chiếu dự phòng
 
 note as GhiChu
   <b>ĐỐI CHIẾU MÃ NGUỒN THỰC TẾ VÀ LƯỢC ĐỒ DỮ LIỆU:</b>
-  1. Khi tạo mới hoặc cập nhật suất chưa chiếu, hệ thống kiểm tra chống chồng lấn khung giờ trên 5 phòng chiếu (bao gồm <b>15 phút dọn phòng</b>).
-  2. Thao tác xóa suất chiếu của Quản trị viên tự động phân nhánh: <b>xóa vĩnh viễn</b> nếu chưa có vé, hoặc chuyển về <b>ENDED (lưu trữ mềm)</b> nếu đã có vé nhằm bảo toàn lịch sử.
-  3. Trạng thái <b>Đã hủy (CANCELLED)</b> được khai báo sẵn trong lược đồ cơ sở dữ liệu như nhánh dự phòng; luồng xóa hiện tại đang ghi nhận qua trạng thái <b>ENDED</b> kèm hủy vé Hợp lệ.
+  1. Quá trình chuyển <b>UPCOMING → SHOWING → ENDED</b> được <b>Quản trị viên/vận hành quản lý cập nhật</b> qua API (<i>PUT /api/screenings/[id]</i>), không có tác vụ nền tự động đổi trạng thái theo đồng hồ.
+  2. Thao tác xóa suất chiếu (<i>DELETE /api/screenings/[id]</i>) tự động phân nhánh: <b>xóa cứng</b> nếu chưa từng có vé, hoặc chuyển sang <b>ENDED (lưu trữ mềm)</b> nếu đã có vé để bảo toàn lịch sử.
+  3. Trạng thái <b>CANCELLED</b> chỉ là giá trị <b>dự phòng trong schema Prisma</b> (<i>enum ScreeningStatus</i>); luồng hủy khẩn cấp hiện hành ghi nhận qua trạng thái <b>ENDED</b> kèm hủy vé <i>Valid</i> và gửi email hoàn tiền.
 end note
 
 DA_KET_THUC -[hidden]-> GhiChu

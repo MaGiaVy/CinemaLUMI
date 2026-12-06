@@ -1,107 +1,94 @@
-@startuml 11_thanh_toan_vnpay_momo
+@startuml 11_thanh_toan_zalopay_vnpay
 hide footbox
 autonumber
 skinparam style strictuml
 skinparam monochrome true
 skinparam defaultTextAlignment center
 skinparam shadowing false
-title SƠ ĐỒ TUẦN TỰ: THANH TOÁN ZALOPAY & VNPAY GATEWAY (TÀI KHOẢN BÊN THỨ 3 & KIỂM TRA SỐ DƯ)
+title SƠ ĐỒ TUẦN TỰ: XỬ LÝ CỔNG VÍ SANDBOX ZALOPAY / VNPAY-QR & WEBHOOK IPN/RETURN
 
 actor "Khách hàng" as A
-participant "Giao diện Đặt vé\n(Frontend Next.js)" as UI
-participant "Cổng ZaloPay / VNPay Gateway\n(/payments/zalopay-mock\n/payments/vnpay-mock)" as GW
-participant "API Thanh toán & Gateway Wallet\n(Next.js App Router)" as C
+participant "Cổng Sandbox ZaloPay / VNPay\n(/payments/zalopay-mock\n/payments/vnpay-mock)" as GW
+participant "API Gateway Wallet & IPN/Return\n(/api/payments/gateway-wallet,\n/zalopay-ipn, /vnpay-ipn)" as C
 participant "Cơ sở dữ liệu\n(PostgreSQL / Prisma)" as DB
+participant "Dịch vụ Email\n(Nodemailer SMTP)" as MAIL
 
 activate A
-A -> UI: Chọn cổng ZaloPay hoặc VNPay & bấm xác nhận thanh toán
-activate UI
-UI -> C: POST /api/payments/initiate\n{ method: 'ZALOPAY' | 'VNPAY', screeningId, seatIds, ... }
-activate C
-C -> DB: Tạo bản ghi Payment (status = 'Pending') gắn với ghế & combo đang giữ chỗ
-activate DB
-DB --> C: Xác nhận tạo đơn Pending
-deactivate DB
-C --> UI: 201 Created { paymentUrl: "/payments/zalopay-mock?..." hoặc "/payments/vnpay-mock?..." }
-deactivate C
-UI --> A: Chuyển hướng sang trang cổng thanh toán tương ứng
-deactivate UI
-
-A -> GW: Truy cập trang cổng thanh toán nội bộ
+A -> GW: Truy cập trang cổng thanh toán nội bộ (kèm payment_id & txn_code)
 activate GW
-GW -> C: GET /api/payments/gateway-wallet
+
+GW -> C: GET /api/payments/gateway-wallet?provider=zalopay|vnpay&payment_id=...
 activate C
-C --> GW: 200 OK (Trả về 3 tài khoản bên thứ 3 mặc định & số dư hiện có)
+C -> DB: Tải thông tin Payment, Screening, Seat & thời hạn giữ chỗ (reservedUntil)
+activate DB
+DB --> C: Chi tiết đơn hàng Pending & hạn giữ chỗ 10 phút
+deactivate DB
+C --> GW: 200 OK (Thông tin đơn hàng & danh sách 3 tài khoản ví bên thứ 3 kèm số dư)
 deactivate C
-GW --> A: Hiển thị số tiền cần thanh toán và 3 tài khoản bên thứ 3
+GW --> A: Hiển thị mã QR/thông tin đơn hàng và 3 tài khoản ví bên thứ 3
 
-A -> GW: Chọn tài khoản bên thứ 3 & thực hiện kiểm tra số dư
+A -> GW: Chọn 1 tài khoản bên thứ 3 & kiểm tra số dư
 
-alt Số dư không đủ thanh toán (INSUFFICIENT_BALANCE)
-    GW -> C: POST /api/payments/gateway-wallet { action: 'pay', accountId, amount }
+opt Khách hàng nạp thêm tiền hoặc đặt lại số dư ví (topup / reset)
+    A -> GW: Nhập số tiền nạp & bấm "Nạp tiền"
+    GW -> C: POST /api/payments/gateway-wallet\n{ action: 'topup', provider, paymentId, accountId, amount }
     activate C
-    C --> GW: 400 Bad Request { code: 'INSUFFICIENT_BALANCE' }
+    C --> GW: 200 OK (Cập nhật số dư tài khoản bên thứ 3)
     deactivate C
-    GW --> A: Cảnh báo số dư không đủ & hiển thị nút nạp tiền nhanh
-
-    opt Khách hàng nạp tiền vào tài khoản bên thứ 3
-        A -> GW: Nhập mệnh giá nạp & xác nhận
-        GW -> C: POST /api/payments/gateway-wallet { action: 'topup', accountId, amount }
-        activate C
-        C --> GW: 200 OK (Cộng dồn số dư tài khoản bên thứ 3)
-        deactivate C
-        GW --> A: Cập nhật số dư khả dụng mới trên giao diện
-    end
+    GW --> A: Hiển thị số dư khả dụng mới
 end
 
-alt Khách hàng xác nhận thanh toán khi đủ số dư
+alt Khách hàng bấm "Xác nhận thanh toán"
     A -> GW: Bấm "Xác nhận thanh toán"
-    GW -> C: POST /api/payments/gateway-wallet { action: 'pay', accountId, paymentId, gateway }
+    GW -> C: POST /api/payments/gateway-wallet\n{ action: 'pay', provider: 'zalopay' | 'vnpay', paymentId, accountId }
     activate C
 
-    C -> DB: Kiểm tra thời hạn giữ chỗ 10 phút (HOLD_EXPIRED)
+    C -> DB: Kiểm tra trạng thái Payment & hạn giữ chỗ 10 phút (reservedUntil)
     activate DB
-    DB --> C: Kết quả kiểm tra hạn giữ chỗ
+    DB --> C: Trạng thái Payment và thời hạn giữ ghế
     deactivate DB
 
-    alt Quá hạn 10 phút (HOLD_EXPIRED)
-        C -> DB: Cập nhật Payment.status = 'Failed', giải phóng ghế (EMPTY) & hoàn Combo.stock
-        activate DB
-        DB --> C: Xác nhận hủy đơn quá hạn
-        deactivate DB
-        C --> GW: 409 Conflict { code: 'HOLD_EXPIRED' }
-        GW --> A: Điều hướng về /payment-result báo hết hạn giữ ghế
-    else Còn hạn giữ chỗ
-        C -> C: Thực hiện trừ tiền nguyên tử: debitThirdPartyAccountIfSufficient(accountId, amount)
-        C -> C: Kích hoạt xử lý giao dịch theo cổng:\n- ZaloPay: processZaloPayPaymentSuccess()\n- VNPay: processVnpayIpnTransaction()
+    alt Quá hạn giữ chỗ 10 phút (Date.now() > reservedUntil)
+        C --> GW: 400 Bad Request { code: 'HOLD_EXPIRED' }\n("Đã hết thời gian giữ ghế 10 phút")
+        GW --> A: Thông báo hết thời gian giữ chỗ & yêu cầu quay lại đặt vé mới
+    else Số dư tài khoản không đủ (debitThirdPartyAccountIfSufficient thất bại)
+        C --> GW: 400 Bad Request { code: 'INSUFFICIENT_BALANCE' }\n("Số dư không đủ, vui lòng nạp thêm tiền")
+        GW --> A: Hiển thị cảnh báo thiếu số dư & gợi ý nạp tiền
+    else Còn hạn giữ chỗ và đủ số dư
+        C -> C: Khấu trừ số dư nguyên tử: debitThirdPartyAccountIfSufficient(provider, accountId, amount)
+        C -> C: Kích hoạt lõi Webhook IPN (có xác thực chữ ký MAC/HMAC & chống trùng lặp Idempotency):\n- ZaloPay: processZaloPayPaymentSuccess() (/api/payments/zalopay-ipn)\n- VNPay: processVnpayIpnTransaction() (/api/payments/vnpay-ipn)
 
-        C -> DB: Prisma Transaction:\n- Payment.status = 'Success'\n- Ticket.status = 'Valid', Seat.status = 'OCCUPIED'\n- ComboReservation.status = 'COMPLETED', tạo OrderCombo (isDelivered = false)\n- Tăng Coupon.usedCount (nếu có)
+        C -> DB: Prisma Transaction (prisma.$transaction):\n1. Kiểm tra chống double-booking (conflictingTickets)\n2. Payment.status = 'Success'\n3. Tạo Ticket (status = 'Valid') & Seat.status = 'OCCUPIED', reservedUntil = null\n4. ComboReservation.status = 'COMPLETED' & tăng Coupon.usedCount += 1 (nếu có)
         activate DB
-        DB --> C: Kết quả Transaction
+        DB --> C: Kết quả chốt giao dịch (Thành công hoặc Xung đột ghế)
         deactivate DB
 
-        alt Xung đột ghế trong lúc chốt đơn
-            C -> C: Hoàn tiền lại tài khoản bên thứ 3: refundThirdPartyAccount(accountId, amount)
-            C --> GW: 409 Conflict (Đã hoàn tiền vào ví bên thứ 3)
-            GW --> A: Chuyển hướng về /payment-result (trạng thái lỗi & đã hoàn tiền)
-        else Thành công
-            C --> GW: 200 OK { status: 'Success' }
-            GW --> A: Chuyển hướng về /payment-result kèm mã QR vé (<QRCodeSVG />)
+        alt Chốt giao dịch thất bại / Xung đột ghế (SETTLEMENT_FAILED)
+            C -> C: Hoàn tiền tự động về ví bên thứ 3: refundThirdPartyAccount(provider, accountId, amount)
+            C --> GW: 409 Conflict { code: 'SETTLEMENT_FAILED' } (Đã hoàn tiền về ví)
+            GW --> A: Hiển thị lỗi xung đột ghế & xác nhận đã hoàn tiền vào ví
+        else Chốt giao dịch thành công
+            C -> MAIL: Gửi email xác nhận đặt vé & mã QR (sendTicketConfirmation)
+            activate MAIL
+            MAIL --> C: Xác nhận gửi email
+            deactivate MAIL
+            C --> GW: 200 OK { newBalance, redirectUrl: '/payment-result?status=success&code=00' }
+            GW --> A: Điều hướng về /payment-result hiển thị vé điện tử (<QRCodeSVG />)
         end
     end
     deactivate C
 
 else Khách hàng chủ động hủy giao dịch trên cổng
     A -> GW: Bấm nút "Hủy thanh toán"
-    GW -> C: Cập nhật hủy giao dịch & giải phóng tài nguyên giữ chỗ
+    GW -> C: GET /api/payments/zalopay-return hoặc /api/payments/vnpay-return\n(kèm trạng thái hủy giao dịch)
     activate C
-    C -> DB: Cập nhật Payment.status = 'Failed', giải phóng ghế (EMPTY) & hoàn Combo.stock
+    C -> DB: Cập nhật Payment.status = 'Failed', giải phóng ghế (EMPTY)\n& cập nhật ComboReservation -> 'RELEASED' (hoàn Combo.stock)
     activate DB
     DB --> C: Xác nhận giải phóng tài nguyên
     deactivate DB
-    C --> GW: Xác nhận hủy thành công
+    C --> GW: Redirect về /payment-result?status=failed
     deactivate C
-    GW --> A: Điều hướng về /payment-result báo đã hủy giao dịch
+    GW --> A: Hiển thị thông báo đã hủy giao dịch thanh toán
 end
 
 deactivate GW

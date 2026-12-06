@@ -1,4 +1,4 @@
-@startuml class_diagram_lumicinema
+@startuml
 title MASTER DOMAIN MODEL CLASS DIAGRAM - HỆ THỐNG RẠP CHIẾU PHIM LUMICINEMA
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -7,6 +7,9 @@ skinparam roundcorner 4
 skinparam linetype ortho
 skinparam defaultFontName "Segoe UI", Arial, sans-serif
 skinparam defaultFontSize 12
+skinparam ArrowThickness 1.5
+skinparam nodesep 45
+skinparam ranksep 50
 
 skinparam class {
     BackgroundColor #FFFFFF
@@ -85,7 +88,7 @@ class Movie {
     + getActiveScreenings(): List<Screening>
     + calculateAverageRating(): Decimal
     + updateStatus(newStatus: MovieStatus): Void
-    + softDelete(): Void
+    + endShowing(): Void
 }
 
 class Screening {
@@ -123,7 +126,7 @@ class Pricing {
     - percentage: Int
     - basePrice: Decimal
     - description: String
-    + calculateFinalPrice(basePrice: Decimal, seatType: SeatType): Decimal
+    + calculateTicketPrice(basePrice: Decimal, percentage: Int, quantity: Int): Decimal
 }
 
 ' =========================================================================
@@ -160,13 +163,14 @@ class Payment {
     + issueRefund(amount: Decimal, method: PaymentMethod): Boolean
 }
 
-class ThirdPartyAccount {
-    - id: Int
+class ThirdPartyAccount <<In-Memory>> {
+    - id: String
     - provider: String
+    - accountHolder: String
     - accountNumber: String
-    - accountName: String
+    - bankOrWalletName: String
+    - initialBalance: Decimal
     - balance: Decimal
-    - updatedAt: DateTime
 }
 
 class Coupon {
@@ -225,18 +229,20 @@ class Review {
     - comment: String
     - createdAt: DateTime
     + createReview(userId: Int, movieId: Int, rating: Int, comment: String): Boolean
-    + hideReview(): Void
+    + deleteReview(): Void
 }
 
 class AuditLog <<DTO>> {
-    - id: Int
-    - actorId: Int
     - action: String
-    - targetEntity: String
-    - targetId: Int
-    - metadata: String
-    - createdAt: DateTime
-    + recordLog(actorId: Int, action: String, targetEntity: String, targetId: Int, metadata: String): Void
+    - ticketId: Int
+    - customerId: Int
+    - screeningId: Int?
+    - seatCode: String?
+    - refundAmount: Decimal
+    - refundMethod: String
+    - reason: String
+    - staffId: String?
+    - timestamp: DateTime
 }
 
 ' =========================================================================
@@ -249,25 +255,25 @@ package "Infrastructure & Domain Services" {
         - key2: String
         - endpoint: String
         + generateZaloPayTransId(): String
-        + calculateZaloPayOrderMac(data: String): String
-        + createZaloPayOrder(payment: Payment): ZaloOrderResponse
-        + verifyZaloPayCallback(data: String, receivedMac: String): Boolean
+        + calculateZaloPayOrderMac(appTransId: String, appUser: String, amount: Decimal, appTime: Long, embedData: String, item: String): String
+        + createZaloPayOrder(params: CreateZaloPayOrderParams): ZaloPayOrderResponse
+        + verifyZaloPayCallback(dataStr: String, reqMac: String): Boolean
     }
 
     class VNPayService <<service>> {
         - tmnCode: String
         - hashSecret: String
-        - paymentUrl: String
+        - vnpUrl: String
         + signVnpayParams(params: Map<String, String>): String
-        + verifyVnpaySignature(queryParams: Map<String, String>): Boolean
+        + verifyVnpaySignature(params: Map<String, String>, receivedHash: String): Boolean
     }
 
     class ThirdPartyWalletService <<service>> {
-        + getThirdPartyAccounts(provider: String): List<ThirdPartyAccount>
-        + topupThirdPartyAccount(accountId: Int, amount: Decimal): ThirdPartyAccount
-        + resetThirdPartyAccount(accountId: Int): ThirdPartyAccount
-        + debitThirdPartyAccountIfSufficient(accountId: Int, amount: Decimal): Boolean
-        + refundThirdPartyAccount(accountId: Int, amount: Decimal): ThirdPartyAccount
+        + getThirdPartyAccounts(provider: String, userInfo: User): List<ThirdPartyAccount>
+        + topupThirdPartyAccount(provider: String, accountId: String, amount: Decimal): ThirdPartyAccount
+        + resetThirdPartyAccount(provider: String, accountId: String): ThirdPartyAccount
+        + debitThirdPartyAccountIfSufficient(provider: String, accountId: String, amount: Decimal): DebitResult
+        + refundThirdPartyAccount(provider: String, accountId: String, amount: Decimal): Void
     }
 
     class EmailService <<service>> {
@@ -360,32 +366,35 @@ User <|-- Staff
 User <|-- Admin
 
 ' Composition (Hợp thành - Ràng buộc sinh tử / Lifecycle Coupling)
+Movie "1" *-- "0..*" Screening : chiếu phim
+Movie "1" *-- "0..*" Review : nhận đánh giá
 Screening "1" *-- "50" Seat : sở hữu
 Payment "1" *-- "0..*" OrderCombo : bao gồm
 Combo "1" *-- "0..*" ComboReservation : giữ chỗ
 
 ' Aggregation & Association (Kết tập & Hiệp hội nghiệp vụ)
-Screening "0..*" o-- "1" Movie : chiếu phim
-Ticket "0..*" o-- "1" Screening : thuộc suất
-Ticket "1" o-- "1" Seat : chiếm chỗ
-Ticket "0..*" o-- "1" User : sở hữu bởi
-Ticket "0..*" o-- "1" Payment : thanh toán qua
-OrderCombo "0..*" o-- "1" Combo : đặt món
-Payment "0..*" o-- "0..1" Coupon : áp dụng
-Review "0..*" o-- "1" Movie : bình luận cho
-Review "0..*" o-- "1" User : tạo bởi
-Screening "0..*" ..> "1" Pricing : tham chiếu tỷ lệ giá
-Coupon "0..*" o-- "0..1" Movie : áp dụng riêng cho
-Coupon "0..*" o-- "0..1" User : cấp riêng cho
-User "1" o-- "0..*" AuditLog : thực thi
+Screening "0..1" -- "0..*" Ticket : phát hành
+Seat "0..1" -- "0..*" Ticket : đặt ghế (tối đa 1 vé hiệu lực)
+User "1" -- "0..*" Ticket : sở hữu
+User "1" -- "0..*" Payment : thực hiện thanh toán
+User "0..1" -- "0..*" ComboReservation : giữ kho tạm
+Payment "1" o-- "0..*" Ticket : thanh toán cho
+Combo "1" -- "0..*" OrderCombo : được đặt trong
+Payment "0..*" --> "0..1" Coupon : áp dụng (qua couponCode)
+User "1" -- "0..*" Review : viết đánh giá
+Movie "0..1" -- "0..*" Coupon : áp dụng riêng
+User "0..1" -- "0..*" Coupon : cấp bồi hoàn
 
-' Service Dependencies (Phụ thuộc dịch vụ hạ tầng)
+' Dependencies (Phụ thuộc nghiệp vụ & dịch vụ hạ tầng)
+Ticket ..> Pricing : tra cứu tỷ lệ giá
+Staff ..> AuditLog : sinh log JSON
 Payment ..> ZaloPayService : tích hợp ZaloPay v2
 Payment ..> VNPayService : tích hợp VNPay
 Payment ..> ThirdPartyWalletService : trừ & hoàn tiền ví bên thứ 3
 ThirdPartyWalletService ..> ThirdPartyAccount : quản lý số dư ví
 Payment ..> EmailService : gửi email xác nhận vé
 Ticket ..> EmailService : gửi email voucher / hoàn tiền mặt
+EmailService ..> Coupon : đính kèm mã voucher
 Seat ..> SeatExpirationService : khóa & giải phóng 10p
 ComboReservation ..> SeatExpirationService : giải phóng kho 10p
 
@@ -411,7 +420,7 @@ end note
 note right of AuditLog
   **<<DTO>> Không phải bảng CSDL**
   Chỉ là cấu trúc dữ liệu trả về trong JSON response
-  khi thực hiện thao tác hủy vé / hoàn tiền
+  khi nhân viên thực hiện hủy vé / hoàn tiền sự cố
 end note
 
 note left of Screening

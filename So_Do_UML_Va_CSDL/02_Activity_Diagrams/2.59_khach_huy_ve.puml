@@ -1,4 +1,4 @@
-@startuml 10_khach_huy_ve
+@startuml
 title SƠ ĐỒ HOẠT ĐỘNG: KHÁCH HỦY VÉ VÀ CẤP VOUCHER 50% (CUSTOMER TICKET CANCELLATION - BR-03 & FR-CAN-01)
 skinparam conditionStyle insideDiamond
 skinparam defaultTextAlignment center
@@ -10,12 +10,12 @@ skinparam wrapWidth 180
 |Hệ thống|
 |Khách hàng|
 start
-:Đăng nhập tài khoản và mở mục Lịch sử vé (/profile);
+:Đăng nhập tài khoản và mở trang Vé của tôi (/tickets);
 :Chọn vé cần hủy và bấm "Hủy vé";
 :Gửi yêu cầu POST /api/tickets/[id]/cancel;
 
 |Hệ thống|
-:Xác thực phiên đăng nhập và quyền sở hữu vé (ticket.userId)\ncùng trạng thái vé hiện tại;
+:Xác thực phiên đăng nhập, quyền sở hữu vé (ticket.userId)\nvà trạng thái vé hiện tại;
 if (Vé Valid?) then (Có)
 else (Không)
   :Từ chối hủy vé và thông báo lý do;
@@ -41,15 +41,14 @@ else (Không)
 endif
 
 |Hệ thống|
-:Chuyển vé sang Cancelled (refundStatus = 'NONE')\n(chỉ hủy vé được chọn, các vé khác trong đơn giữ nguyên);
+:Chuyển trạng thái vé sang Cancelled\n(chỉ hủy vé được chọn, các vé khác trong đơn giữ nguyên);
 :Giải phóng ghế về trạng thái EMPTY;
 :Giữ nguyên hiệu lực các Combo bắp nước đi kèm trong đơn;
 :Sinh mã Voucher bồi hoàn COMP50_[TicketID]_[Random]\n(giảm 50%, hạn dùng 30 ngày, gắn trực tiếp với userId);
-:Ghi nhận nhật ký kiểm toán (AuditLog);
 :Gửi Email thông báo xác nhận hủy vé kèm mã Voucher cho khách;
 
 |Khách hàng|
-:Nhận thông báo hủy vé thành công và mã Voucher 50% qua Email / Hồ sơ cá nhân;
+:Nhận thông báo hủy vé thành công và mã Voucher 50% qua Email / trang Vé của tôi;
 
 stop
 @enduml

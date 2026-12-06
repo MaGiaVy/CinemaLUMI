@@ -4,9 +4,13 @@ skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam backgroundColor #FFFFFF
 skinparam roundcorner 4
-skinparam linetype ortho
+skinparam linetype polyline
 skinparam defaultFontName "Segoe UI", Arial, sans-serif
 skinparam defaultFontSize 12
+skinparam ArrowThickness 1.6
+skinparam nodesep 40
+skinparam ranksep 110
+left to right direction
 
 skinparam class {
     BackgroundColor #FFFFFF
@@ -21,25 +25,35 @@ class ZaloPayService <<service>> {
     - key2: String
     - endpoint: String
     + generateZaloPayTransId(): String
-    + calculateZaloPayOrderMac(data: String): String
-    + createZaloPayOrder(payment: Payment): ZaloOrderResponse
-    + verifyZaloPayCallback(data: String, receivedMac: String): Boolean
+    + calculateZaloPayOrderMac(appTransId: String, appUser: String, amount: Decimal, appTime: Long, embedData: String, item: String): String
+    + createZaloPayOrder(params: CreateZaloPayOrderParams): ZaloPayOrderResponse
+    + verifyZaloPayCallback(dataStr: String, reqMac: String): Boolean
 }
 
 class VNPayService <<service>> {
     - tmnCode: String
     - hashSecret: String
-    - paymentUrl: String
+    - vnpUrl: String
     + signVnpayParams(params: Map<String, String>): String
-    + verifyVnpaySignature(queryParams: Map<String, String>): Boolean
+    + verifyVnpaySignature(params: Map<String, String>, receivedHash: String): Boolean
 }
 
 class ThirdPartyWalletService <<service>> {
-    + getThirdPartyAccounts(provider: String): List<ThirdPartyAccount>
-    + topupThirdPartyAccount(accountId: Int, amount: Decimal): ThirdPartyAccount
-    + resetThirdPartyAccount(accountId: Int): ThirdPartyAccount
-    + debitThirdPartyAccountIfSufficient(accountId: Int, amount: Decimal): Boolean
-    + refundThirdPartyAccount(accountId: Int, amount: Decimal): ThirdPartyAccount
+    + getThirdPartyAccounts(provider: String, userInfo: User): List<ThirdPartyAccount>
+    + topupThirdPartyAccount(provider: String, accountId: String, amount: Decimal): ThirdPartyAccount
+    + resetThirdPartyAccount(provider: String, accountId: String): ThirdPartyAccount
+    + debitThirdPartyAccountIfSufficient(provider: String, accountId: String, amount: Decimal): DebitResult
+    + refundThirdPartyAccount(provider: String, accountId: String, amount: Decimal): Void
+}
+
+class ThirdPartyAccount <<In-Memory>> {
+    - id: String
+    - provider: String
+    - accountHolder: String
+    - accountNumber: String
+    - bankOrWalletName: String
+    - initialBalance: Decimal
+    - balance: Decimal
 }
 
 class EmailService <<service>> {
@@ -59,14 +73,13 @@ class Ticket
 class Seat
 class Coupon
 class ComboReservation
-class ThirdPartyAccount
 
 Payment ..> ZaloPayService : tích hợp ZaloPay v2
 Payment ..> VNPayService : tích hợp VNPay
-Payment ..> ThirdPartyWalletService : trừ & hoàn tiền ví
+Payment ..> ThirdPartyWalletService : trừ & hoàn tiền ví bên thứ 3
 ThirdPartyWalletService ..> ThirdPartyAccount : quản lý số dư ví
 Payment ..> EmailService : gửi email xác nhận vé
-Ticket ..> EmailService : gửi email voucher / hoàn tiền
+Ticket ..> EmailService : gửi email voucher / hoàn tiền mặt
 EmailService ..> Coupon : đính kèm mã voucher
 Seat ..> SeatExpirationService : khóa & giải phóng 10p
 ComboReservation ..> SeatExpirationService : giải phóng kho 10p

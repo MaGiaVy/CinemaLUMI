@@ -37,7 +37,7 @@ alt Không thỏa mãn điều kiện hủy vé
 else Đủ điều kiện hủy theo quy chế BR-03
     API -> API : Tự động sinh mã Voucher bồi hoàn:\ncode = "COMP50_" + ticketId + "_" + random(6)
 
-    API -> DB : Prisma Transaction nguyên tử:\n1. Ticket.status = 'Cancelled',\n   cancellationReason = "Khách chủ động hủy theo BR-03"\n2. Seat.status = 'EMPTY' (Giải phóng vị trí ghế)\n3. Coupon.create({\n     code, discountType: 'Percentage', discountValue: 50,\n     maxUsage: 1, expiryDate: NOW() + 30 ngày, userId\n   })\n4. Ghi Audit Log hủy vé
+    API -> DB : Prisma Transaction nguyên tử:\n1. Ticket.status = 'Cancelled',\n   cancellationReason = "Khách chủ động hủy theo BR-03"\n2. Seat.status = 'EMPTY', reservedUntil = null (Giải phóng vị trí ghế)\n3. Coupon.create({\n     code, discountType: 'Percentage', discountValue: 50,\n     maxUsage: 1, expiryDate: NOW() + 30 ngày, userId\n   })
     activate DB
     DB --> API : Xác nhận hoàn tất Transaction
     deactivate DB

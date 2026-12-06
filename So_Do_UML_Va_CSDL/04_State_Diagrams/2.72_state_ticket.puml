@@ -1,4 +1,4 @@
-@startuml state_ticket
+@startuml
 skinparam monochrome true
 skinparam style strictuml
 skinparam shadowing false
@@ -8,7 +8,7 @@ skinparam roundCorner 8
 skinparam padding 6
 skinparam nodesep 60
 skinparam ranksep 65
-skinparam ArrowThickness 1.2
+skinparam ArrowThickness 1.4
 skinparam state {
     BorderThickness 1.5
     AttributeFontSize 11
@@ -23,12 +23,12 @@ title SƠ ĐỒ TRẠNG THÁI VÉ XEM PHIM
 
 state "Hợp lệ\n(Valid)" as HOP_LE {
 }
-HOP_LE : entry / Phát hành sau khi thanh toán Thành công; sinh mã QR ký số bảo mật
+HOP_LE : entry / Phát hành sau khi thanh toán Thành công; sinh mã vé & QR soát vé
 HOP_LE : do / Sẵn sàng cho soát vé vào rạp hoặc tiếp nhận yêu cầu hủy hợp lệ
 
 state "Đã sử dụng\n(Used)" as DA_SU_DUNG {
 }
-DA_SU_DUNG : entry / Ghi nhận thời điểm vào rạp; khóa bất biến thao tác hủy vé
+DA_SU_DUNG : entry / Xác nhận khách đã vào rạp; khóa bất biến thao tác hủy vé
 
 state "Đã hủy\n(Cancelled)" as DA_HUY {
 }
@@ -38,15 +38,17 @@ state KiemTraHuy <<choice>>
 
 [*] --> HOP_LE : Thanh toán trực tuyến hoặc tại quầy thành công\n[Ghế chưa có vé hiệu lực khác]\n/ Tạo bản ghi vé với giá niêm yết và trạng thái Hợp lệ
 
-HOP_LE --> DA_SU_DUNG : Nhân viên hoặc Quản trị viên quét soát vé vào rạp\n[Vé đang Hợp lệ]\n/ Xác nhận khách đã vào phòng chiếu
+HOP_LE --> DA_SU_DUNG : Nhân viên hoặc Quản trị viên quét soát vé vào rạp\n[Vé đang Hợp lệ]\n/ Đánh dấu đã sử dụng (Used)
 
 HOP_LE --> KiemTraHuy : Yêu cầu hủy hoặc xử lý sự cố vé\n[Vé đang Hợp lệ, chưa sử dụng và chưa hủy]
 
-KiemTraHuy --> DA_HUY : [Khách tự hủy trước giờ chiếu >= 2 giờ]\n/ Giải phóng ghế, cấp phiếu giảm giá 50% (hạn 30 ngày)\nvà gửi thư điện tử thông báo
+KiemTraHuy --> HOP_LE : [else: Khách tự hủy < 2 giờ trước giờ chiếu]\n/ Từ chối hủy vé (HTTP 400); giữ nguyên trạng thái Hợp lệ
 
-KiemTraHuy --> DA_HUY : [Nhân viên hoặc Quản trị viên ép hủy sự cố]\n/ Giải phóng ghế; hoàn 100% tiền mặt (lập phiếu chi, gửi email\nsendTicketCancelledCashRefund) hoặc cấp phiếu giảm giá 100%;\nchuyển giao dịch sang Đã hoàn tiền nếu hủy hết vé trong đơn
+KiemTraHuy --> DA_HUY : [Khách tự hủy trước giờ chiếu >= 2 giờ]\n/ Cấp phiếu giảm giá 50% (COMP50_, hạn 30 ngày)\nvà gửi thư điện tử thông báo
 
-KiemTraHuy --> DA_HUY : [Quản trị viên xóa/đóng suất chiếu đã có vé]\n/ Hủy hàng loạt vé Hợp lệ (giữ nguyên vé Đã sử dụng),\nghi nhận tổng tiền cần hoàn 100% và gửi email thông báo\nhoàn tiền mặt (sendTicketCancelledCashRefund)
+KiemTraHuy --> DA_HUY : [Nhân viên hoặc Quản trị viên ép hủy sự cố]\n/ Hoàn 100% tiền mặt (lập phiếu chi, gửi email sendTicketCancelledCashRefund)\nhoặc cấp phiếu giảm giá 100%; chuyển Payment sang Refunded nếu hủy hết vé trong đơn
+
+KiemTraHuy --> DA_HUY : [Quản trị viên xóa/đóng suất chiếu đã có vé]\n/ Chuyển suất sang ENDED; hủy hàng loạt vé Valid (giữ nguyên vé Used),\nghi nhận tổng tiền hoàn 100% và gửi email sendTicketCancelledCashRefund
 
 DA_SU_DUNG --> [*] : Hoàn tất phục vụ khách hàng xem phim
 DA_HUY --> [*] : Hoàn tất xử lý hủy vé và lưu vết kiểm soát
@@ -54,8 +56,8 @@ DA_HUY --> [*] : Hoàn tất xử lý hủy vé và lưu vết kiểm soát
 note as GhiChu
   <b>QUY TẮC VÒNG ĐỜI VÉ THEO MÃ NGUỒN THỰC TẾ:</b>
   1. Vé chỉ được tạo trong cơ sở dữ liệu sau khi thanh toán đạt trạng thái <b>Thành công (Success)</b>; không có trạng thái chờ thanh toán trên bảng vé.
-  2. Vé <b>Đã sử dụng (Used)</b> bị khóa bất biến, tuyệt đối không thể hủy hoặc hoàn trả dưới mọi hình thức.
-  3. Cả 3 luồng hủy đều chuyển chung về trạng thái <b>Đã hủy (Cancelled)</b>; phương án bồi hoàn (phiếu giảm giá 50%, phiếu 100% hoặc tiền mặt 100%) được lưu trong lý do hủy và nhật ký phản hồi.
+  2. Vé <b>Đã sử dụng (Used)</b> bị khóa bất biến, tuyệt đối không thể hủy hoặc hoàn trả dưới mọi hình thức (kể cả khi Quản trị viên đóng suất chiếu sang <b>ENDED</b>).
+  3. Cả 3 luồng hủy hợp lệ đều hội tụ về <b>Đã hủy (Cancelled)</b> (tự động giải phóng ghế tại <i>entry</i> của <i>Cancelled</i>); nếu khách tự hủy dưới 2 giờ trước giờ chiếu thì hệ thống từ chối và giữ nguyên trạng thái <b>Hợp lệ</b>.
 end note
 
 DA_SU_DUNG -[hidden]-> GhiChu

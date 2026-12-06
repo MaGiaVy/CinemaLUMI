@@ -1,4 +1,4 @@
-@startuml state_seat
+@startuml
 skinparam monochrome true
 skinparam style strictuml
 skinparam shadowing false
@@ -8,7 +8,7 @@ skinparam roundCorner 8
 skinparam padding 6
 skinparam nodesep 55
 skinparam ranksep 65
-skinparam ArrowThickness 1.2
+skinparam ArrowThickness 1.4
 skinparam state {
     BorderThickness 1.5
     AttributeFontSize 11
@@ -23,12 +23,12 @@ title SƠ ĐỒ TRẠNG THÁI GHẾ THEO SUẤT CHIẾU
 
 state "Ghế trống\n(EMPTY)" as GHE_TRONG {
 }
-GHE_TRONG : entry / Xóa thời hạn giữ chỗ; mở cho phép chọn trên sơ đồ
+GHE_TRONG : entry / Xóa thời hạn giữ chỗ (reservedUntil = null); mở cho phép chọn khi suất còn mở bán
 
 state "Đang giữ chỗ\n(RESERVED)" as DANG_GIU_CHO {
 }
 DANG_GIU_CHO : entry / Đặt thời hạn giữ chỗ = Hiện tại + 10 phút
-DANG_GIU_CHO : do / Đếm ngược 10 phút; trả về trống động nếu đã quá hạn
+DANG_GIU_CHO : do / Đếm ngược 10 phút; giải phóng động về EMPTY nếu đã quá hạn
 DANG_GIU_CHO : exit / Hủy khóa giữ chỗ tạm thời
 
 state "Đã bán\n(OCCUPIED)" as DA_BAN {
@@ -37,26 +37,28 @@ DA_BAN : entry / Xóa thời hạn giữ chỗ; khóa ghế gắn với Vé Hợ
 
 [*] --> GHE_TRONG : Quản trị viên tạo suất chiếu mới\n/ Khởi tạo mặc định 50 ghế chuẩn từ A1 đến E10
 
-GHE_TRONG --> DANG_GIU_CHO : Khách hàng hoặc Nhân viên chọn ghế\n[Ghế đang trống hoặc hết hạn giữ; tối đa 8 ghế mỗi lần]\n/ Khóa nguyên tử ghế trong 10 phút
+GHE_TRONG --> DANG_GIU_CHO : Khách hàng chọn ghế trực tuyến\n[Ghế đang trống; tối đa 8 ghế mỗi lần]\n/ Khóa nguyên tử ghế trong 10 phút
 
-DANG_GIU_CHO --> GHE_TRONG : Hết 10 phút, Khách bỏ chọn hoặc Thanh toán thất bại\n[Quá thời hạn giữ chỗ hoặc hủy giao dịch hợp lệ]\n/ Giải phóng về Ghế trống; hủy đơn thanh toán chờ (nếu có)
+DANG_GIU_CHO --> GHE_TRONG : Hết 10 phút (Lazy Release / POS quét quá hạn), Khách bỏ chọn hoặc Thanh toán thất bại\n[reservedUntil < NOW hoặc hủy giao dịch hợp lệ]\n/ Giải phóng về Ghế trống (EMPTY) để sẵn sàng chọn hoặc chốt POS
 
-DANG_GIU_CHO --> DA_BAN : Thanh toán trực tuyến thành công\n[Giao dịch Thành công và không trùng vé hiệu lực khác]\n/ Chốt ghế Đã bán và phát hành Vé Hợp lệ (Valid)
+DANG_GIU_CHO --> DA_BAN : Thanh toán trực tuyến thành công\n[Giao dịch Success và không trùng vé hiệu lực khác]\n/ Chốt ghế Đã bán và phát hành Vé Hợp lệ (Valid)
 
-GHE_TRONG --> DA_BAN : Nhân viên bán vé trực tiếp tại quầy\n[Ghế trống hoặc đã quá hạn giữ chỗ 10 phút]\n/ Thu tiền và chốt ngay ghế Đã bán cùng Vé Hợp lệ
+GHE_TRONG --> DA_BAN : Nhân viên bán vé trực tiếp tại quầy (POS)\n[Ghế đang EMPTY (ghế RESERVED quá hạn\nđã được POS tự giải phóng về EMPTY)]\n/ Thu tiền và chốt nguyên tử OCCUPIED + Vé Valid
 
-DA_BAN --> GHE_TRONG : Vé gắn với ghế bị hủy hợp lệ\n[Khách hủy trước 2 giờ, Nhân viên ép hủy hoặc Đóng suất có vé]\n/ Chuyển vé sang Đã hủy và mở bán lại ghế trống
+DA_BAN --> GHE_TRONG : Khách hủy vé trước 2 giờ hoặc Nhân viên ép hủy vé sự cố\n[Suất chiếu vẫn đang mở bán]\n/ Chuyển vé sang Cancelled và mở bán lại ghế trống
 
-DA_BAN --> [*] : Suất chiếu kết thúc\n/ Lưu trữ lịch sử phục vụ thống kê tỷ lệ lấp đầy
+DA_BAN --> GHE_TRONG : Quản trị viên đóng suất chiếu đã có vé (DELETE /api/screenings/[id])\n[Suất chiếu chuyển sang trạng thái ENDED]\n/ Hủy vé Valid và reset ghế về EMPTY để đồng bộ trạng thái (không mở bán lại)
+
+DA_BAN --> [*] : Suất chiếu kết thúc bình thường\n/ Lưu trữ lịch sử phục vụ thống kê tỷ lệ lấp đầy
 
 GHE_TRONG --> [*] : Suất chiếu kết thúc hoặc bị xóa\n/ Kết thúc vòng đời ghế
 
 note as GhiChu
   <b>QUY TẮC KHÓA GHẾ VÀ CHỐNG ĐẶT TRÙNG VÉ:</b>
   1. Mỗi giao dịch giữ chỗ trực tuyến được chọn tối đa <b>8 ghế</b> với thời hạn tạm giữ <b>10 phút</b>.
-  2. Khi người dùng mở sơ đồ ghế hoặc chọn giữ chỗ, các ghế quá hạn 10 phút tự động được giải phóng ngay lập tức (kết hợp tác vụ quét định kỳ).
-  3. Tại quầy vé, Nhân viên có thể bán trực tiếp từ <b>Ghế trống</b> (hoặc ghế giữ chỗ đã quá hạn) sang <b>Đã bán</b> trong một giao dịch nguyên tử.
-  4. Ràng buộc chỉ mục duy nhất trên các vé còn hiệu lực ngăn tuyệt đối việc phát hành hai vé cho cùng một ghế trong cùng suất chiếu.
+  2. Tại quầy POS, trước khi chốt <b>OCCUPIED</b>, hệ thống tự động giải phóng các ghế <b>RESERVED</b> đã quá hạn (<i>reservedUntil < NOW</i>) về <b>EMPTY</b> rồi mới khóa bán nguyên tử trong cùng transaction.
+  3. Khi Quản trị viên đóng suất chiếu có vé (chuyển suất sang <b>ENDED</b>), việc reset ghế về <b>EMPTY</b> chỉ nhằm đồng bộ trạng thái dọn phòng/vé hủy, <b>không mở bán lại</b> suất đã đóng.
+  4. Chỉ mục duy nhất bán phần <i>unique_active_ticket</i> ngăn tuyệt đối việc phát hành hai vé hiệu lực cho cùng một ghế trong cùng suất chiếu.
 end note
 
 DA_BAN -[hidden]-> GhiChu

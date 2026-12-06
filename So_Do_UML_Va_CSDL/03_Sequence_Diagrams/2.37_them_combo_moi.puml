@@ -5,7 +5,7 @@ skinparam style strictuml
 skinparam monochrome true
 skinparam defaultTextAlignment center
 skinparam shadowing false
-title SƠ ĐỒ TUẦN TỰ: THÊM COMBO MỚI (UC-17)
+title SƠ ĐỒ TUẦN TỰ: THÊM COMBO MỚI (UC-21)
 
 actor "Quản trị viên\n(Admin)" as A
 participant "Frontend Next.js\n(/admin/combos)" as UI
@@ -15,7 +15,7 @@ participant "Docker PostgreSQL\n(Prisma)" as DB
 activate A
 A -> UI: Bấm nút "Thêm combo mới"
 activate UI
-UI --> A: Hiển thị biểu mẫu thông tin combo\n(name, price, description, stock, imageUrl, status: ACTIVE | INACTIVE)
+UI --> A: Hiển thị biểu mẫu thông tin combo\n(name, price, description, stock, image, status: ACTIVE | INACTIVE)
 deactivate UI
 
 A -> UI: Nhập thông tin chi tiết và bấm "Lưu combo"
@@ -32,7 +32,7 @@ else Dữ liệu thiếu hoặc không hợp lệ
     C --> UI: 400 Bad Request (Lỗi dữ liệu đầu vào)
     UI --> A: Hiển thị cảnh báo lỗi cụ thể trên form
 else Dữ liệu hợp lệ
-    C -> DB: Lưu combo mới vào CSDL:\nprisma.combo.create({\n  data: { name, description, price, stock, imageUrl, status: 'ACTIVE' }\n})
+    C -> DB: Lưu combo mới vào CSDL:\nprisma.combo.create({\n  data: { name, description, price, stock, image, status: 'ACTIVE' }\n})
     activate DB
     DB --> C: Bản ghi combo mới (id, status = 'ACTIVE')
     deactivate DB

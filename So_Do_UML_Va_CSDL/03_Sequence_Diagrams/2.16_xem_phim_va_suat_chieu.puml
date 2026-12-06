@@ -28,9 +28,9 @@ deactivate UI
 
 A -> UI: Chọn phim và ngày xem
 activate UI
-UI -> C: GET /api/screenings?movieId=[id]&date=[date]
+UI -> C: GET /api/screenings?movie_id=[id]&date=[date]
 activate C
-C -> DB: Lấy thông tin phim và các suất chiếu khả dụng (status = 'ACTIVE')
+C -> DB: Lấy thông tin phim và các suất chiếu khả dụng (status IN ('UPCOMING', 'SHOWING'))
 activate DB
 DB --> C: Thông tin phim và danh sách suất chiếu
 deactivate DB

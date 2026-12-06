@@ -18,7 +18,7 @@ activate UI
 UI -> C: GET /api/coupons\n(kèm JWT quyền ADMIN)
 activate C
 C -> C: Xác thực quyền hạn requireAuth(['ADMIN']) (FR-AUTH-03)
-C -> DB: prisma.coupon.findMany({\n  include: { applicableMovie: true, user: true },\n  orderBy: { createdAt: 'desc' }\n})
+C -> DB: prisma.coupon.findMany({\n  include: { movie: true, user: true },\n  orderBy: { createdAt: 'desc' }\n})
 activate DB
 DB --> C: Danh sách các bản ghi coupon\n(Phân biệt: Voucher chiến dịch Admin Campaign & Voucher bồi hoàn COMP50_ gắn userId)
 deactivate DB

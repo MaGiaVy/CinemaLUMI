@@ -1,13 +1,22 @@
-@startuml ERD_LumiCinema
+@startuml
 !theme plain
+skinparam defaultFontName Arial
 skinparam roundcorner 8
 skinparam linetype ortho
 skinparam shadowing false
 skinparam handwritten false
+skinparam nodesep 135
+skinparam ranksep 90
+skinparam padding 4
 skinparam class {
     BackgroundColor #FFFFFF
     ArrowColor #2563EB
     BorderColor #1E293B
+}
+skinparam note {
+    BackgroundColor #F8FAFC
+    BorderColor #64748B
+    FontColor #1E293B
 }
 
 ' ==========================================
@@ -139,9 +148,9 @@ entity "payments" as payments {
     * **payment_id** : INT <<PK, generated>>
     --
     # **user_id** : INT <<FK>>
-    screening_id : INT
+    # screening_id : INT <<ref, nullable>>
     seat_ids : JSON
-    coupon_code : VARCHAR(50)
+    # coupon_code : VARCHAR(50) <<FK/ref, nullable>>
     ticket_items : JSON
     * amount : DECIMAL(10,2)
     payment_method : ENUM ('VNPay', 'Momo', 'Cash', 'BankCard', 'ZaloPay')
@@ -157,14 +166,16 @@ entity "tickets" as tickets {
     # **user_id** : INT <<FK>>
     # screening_id : INT <<FK, nullable>>
     # seat_id : INT <<FK, nullable>>
-    # payment_id : INT <<FK>>
-    * ticket_type : VARCHAR(50)
+    # **payment_id** : INT <<FK>>
+    * ticket_type : VARCHAR(50) <<ref>>
     * price : DECIMAL(10,2)
     * purchase_date : TIMESTAMP
     * status : ENUM ('Valid', 'Used', 'Cancelled')
     cancellation_reason : TEXT
     * created_at : TIMESTAMP
     * updated_at : TIMESTAMP
+    --
+    UNIQUE(screening_id, seat_id) [WHERE status != 'Cancelled']
 }
 
 entity "order_combos" as order_combos {
@@ -192,28 +203,41 @@ entity "reviews" as reviews {
 }
 
 ' ==========================================
-' QUAN HỆ KHÓA NGOẠI (15 FK VẬT LÝ - CROW'S FOOT NOTATION)
+' QUAN HỆ KHÓA NGOẠI VẬT LÝ (15 FK) & THAM CHIẾU NGHIỆP VỤ (3 REF)
 ' ==========================================
 
-users ||--o{ tickets : "has (onDelete: Restrict)"
-users ||--o{ payments : "makes (onDelete: Restrict)"
-users ||--o{ reviews : "writes (onDelete: Cascade)"
-users ||--o{ coupons : "owns (onDelete: Cascade)"
-users ||--o{ combo_reservations : "reserves (onDelete: SetNull)"
+movies ||--o{ screenings : "schedules\n(onDelete: Cascade)"
+movies ||--o{ reviews : "rated_by\n(onDelete: Cascade)"
+movies |o--o{ coupons : "applicable_to\n(onDelete: SetNull)"
 
-movies ||--o{ screenings : "schedules (onDelete: Cascade)"
-movies ||--o{ reviews : "rated_by (onDelete: Cascade)"
-movies ||--o{ coupons : "applicable_to (onDelete: SetNull)"
+users ||--o{ reviews : "writes\n(onDelete: Cascade)"
+users |o--o{ coupons : "owns\n(onDelete: Cascade)"
+users ||--o{ payments : "makes\n(onDelete: Restrict)"
+users ||--o{ tickets : "has\n(onDelete: Restrict)"
+users |o--o{ combo_reservations : "reserves\n(onDelete: SetNull)"
 
-screenings |o--o{ seats : "contains (onDelete: Cascade)"
-screenings |o--o{ tickets : "books (onDelete: SetNull)"
+coupons |o--o{ payments : "applied_to\n(via coupon_code)"
 
-seats |o--o{ tickets : "reserved_in (onDelete: SetNull)"
+screenings |o--o{ seats : "contains\n(onDelete: Cascade)"
+screenings |o--o{ tickets : "books\n(onDelete: SetNull)"
+screenings |o..o{ payments : "ref_screening\n(via screening_id)"
 
-payments ||--o{ tickets : "pays_for 0..N (onDelete: Restrict)"
-payments ||--o{ order_combos : "includes (onDelete: Cascade)"
+seats |o--o{ tickets : "reserved_in\n(onDelete: SetNull)"
 
-combos ||--o{ order_combos : "ordered_in (onDelete: Restrict)"
-combos ||--o{ combo_reservations : "held_in (onDelete: Cascade)"
+payments ||-down-o{ tickets : "pays_for 0..N\n(onDelete: Restrict)"
+payments ||-down-o{ order_combos : "includes\n(onDelete: Cascade)"
+
+pricing |o..o{ tickets : "defines_rate\n(via ticket_type)"
+
+combos ||--o{ order_combos : "ordered_in\n(onDelete: Restrict)"
+combos ||--o{ combo_reservations : "held_in\n(onDelete: Cascade)"
+
+note bottom of pricing
+  **Ghi chú thiết kế (khớp prisma/schema.prisma):**
+  - payments.seat_ids & payments.ticket_items là JSON staging payload tạm khi
+    thanh toán Pending trước khi IPN tách thành các dòng chuẩn 3NF trong tickets.
+  - Các đường nét đứt (screenings -> payments, pricing -> tickets) và liên kết
+    coupons -> payments (qua coupon_code unique) là tham chiếu nghiệp vụ logic.
+end note
 
 @enduml

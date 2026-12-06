@@ -11,6 +11,7 @@ actor "Quản trị viên\n(Admin)" as A
 participant "Frontend Next.js\n(/admin/screenings)" as UI
 participant "Next.js API\n(/api/screenings)" as C
 participant "Docker PostgreSQL\n(Prisma)" as DB
+participant "Dịch vụ Email\n(Nodemailer SMTP)" as MAIL
 
 activate A
 A -> UI: Truy cập trang Quản lý Suất chiếu (/admin/screenings)
@@ -67,17 +68,33 @@ else Quản trị viên chọn Sửa suất chiếu (FR-ADM-03, BR-08)
     deactivate C
     UI --> A: Hiển thị Toast cập nhật thành công
     deactivate UI
-else Quản trị viên chọn Hủy suất chiếu khẩn cấp do sự cố rạp (FR-ADM-04, BR-04)
-    A -> UI: Chọn suất chiếu gặp sự cố (mất điện, hỏng máy chiếu) & bấm "Hủy khẩn cấp"
+else Quản trị viên chọn Hủy suất chiếu khẩn cấp / Xóa suất chiếu (FR-ADM-04, BR-04)
+    A -> UI: Chọn suất chiếu gặp sự cố / cần xóa & bấm "Hủy / Xóa suất chiếu"
     activate UI
-    UI -> C: DELETE /api/screenings/[id] (kèm JWT ADMIN & lý do sự cố)
+    UI -> C: DELETE /api/screenings/[id] (kèm JWT ADMIN)
     activate C
     C -> C: Xác thực quyền hạn requireAuth(['ADMIN']) (FR-AUTH-03)
-    C -> DB: prisma.$transaction xử lý hủy khẩn cấp (FR-ADM-04, BR-04):\n1. Chuyển toàn bộ vé Valid -> Cancelled (ghi nhận công nợ PENDING_CASH_REFUND 100%)\n2. Hoàn lại tồn kho Combo.stock cho các OrderCombo chưa nhận (isDelivered == false)\n3. Giải phóng toàn bộ ghế về Seat.status = 'EMPTY' (reservedUntil = null)\n4. Cập nhật Screening.status = 'CANCELLED' / 'ENDED'\n5. Ghi nhận nhật ký kiểm toán AuditLog
+    C -> DB: prisma.screening.findUnique({ where: { id: screeningId }, include: { movie, tickets: { include: { user, payment } } } })
     activate DB
-    DB --> C: Xác nhận hoàn tất hủy suất chiếu & danh sách vé cần hoàn tiền mặt 100%
+    DB --> C: Thông tin suất chiếu và danh sách vé đã bán (nếu có)
     deactivate DB
-    C --> UI: 200 OK (Thông báo hủy khẩn cấp thành công & danh sách khách chờ hoàn tiền)
+    alt Suất chiếu đã có vé được bán (hasTicketsEverSold == true)
+        C -> DB: prisma.$transaction xử lý hủy khẩn cấp:\n1. Chuyển các vé Valid -> Cancelled (bảo toàn lịch sử vé Used)\n2. Giải phóng toàn bộ ghế về Seat.status = 'EMPTY', reservedUntil = null\n3. Cập nhật Screening.status = 'ENDED' (Soft Delete)
+        activate DB
+        DB --> C: Xác nhận cập nhật ENDED, hủy vé Valid & danh sách khách ảnh hưởng (affected_users)
+        deactivate DB
+        C -> MAIL: Gửi email thông báo hủy suất chiếu & hoàn tiền 100%\n(sendTicketCancelledCashRefund) tới từng khách bị ảnh hưởng
+        activate MAIL
+        MAIL --> C: Xác nhận gửi email thông báo
+        deactivate MAIL
+        C --> UI: 200 OK { soft_deleted: true, status: 'ENDED', affected_users, total_refund_amount }
+    else Suất chiếu chưa từng có vé nào được bán (hasTicketsEverSold == false)
+        C -> DB: prisma.$transaction:\nXóa cứng suất chiếu: tx.screening.delete({ where: { id: screeningId } })\n(tự động xóa kèm 50 ghế theo Cascade)
+        activate DB
+        DB --> C: Xác nhận xóa suất chiếu khỏi CSDL
+        deactivate DB
+        C --> UI: 200 OK { deleted_screening_id, cancelled_tickets_count: 0 }
+    end
     deactivate C
     UI --> A: Hiển thị Toast thành công & cập nhật trạng thái trên timeline
     deactivate UI

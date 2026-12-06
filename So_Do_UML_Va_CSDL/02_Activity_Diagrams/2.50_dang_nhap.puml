@@ -1,4 +1,4 @@
-@startuml 01_dang_nhap
+@startuml
 title SƠ ĐỒ HOẠT ĐỘNG: ĐĂNG NHẬP & PHÂN QUYỀN ĐIỀU HƯỚNG (LOGIN & RBAC ROUTING)
 skinparam conditionStyle insideDiamond
 skinparam defaultTextAlignment center
@@ -42,7 +42,7 @@ else (Có)
       :Khởi tạo JWT Token (id, email, role)\nvà thiết lập HttpOnly Cookie phiên 24h;
       :Hiển thị thông báo "Đăng nhập thành công!";
       if (Vai trò tài khoản?) then (ADMIN)
-        :Điều hướng vào trang Quản trị (/admin);
+        :Điều hướng vào trang Quản trị (/admin/dashboard);
       else if (Role == STAFF?) then (STAFF)
         :Điều hướng vào quầy Nhân viên (/staff);
       else (CUSTOMER)

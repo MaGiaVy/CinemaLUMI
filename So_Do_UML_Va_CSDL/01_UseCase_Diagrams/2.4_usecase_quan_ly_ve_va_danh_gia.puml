@@ -1,6 +1,7 @@
 @startuml
 title Sơ đồ Use Case - Quản Lý Vé Của Khách Hàng & Đánh Giá Phim
 left to right direction
+skinparam dpi 180
 skinparam shadowing false
 skinparam packageStyle rectangle
 skinparam usecase {
@@ -10,6 +11,7 @@ skinparam usecase {
 }
 
 actor "Khách hàng" as Customer
+actor "Admin" as Admin
 
 rectangle "Quản lý vé của khách hàng và đánh giá" {
   usecase "Đăng nhập" as UC_Login
@@ -18,15 +20,19 @@ rectangle "Quản lý vé của khách hàng và đánh giá" {
   usecase "Kiểm tra điều kiện hủy\n(>= 2 giờ trước suất chiếu & chưa sử dụng)" as UC_CheckCancel
   usecase "Cấp voucher giảm giá 50%\n& giải phóng ghế" as UC_IssueVoucher
   usecase "Đánh giá phim\n(rating 1-5 sao + bình luận)" as UC_Review
+  usecase "Kiểm duyệt đánh giá phim\n(xóa đánh giá vi phạm - /admin/reviews)" as UC_ModerateReview
 }
 
 Customer --> UC_ViewTickets
 Customer --> UC_Cancel
 Customer --> UC_Review
 
+Admin --> UC_ModerateReview
+
 UC_ViewTickets ..> UC_Login : <<include>>
 UC_Cancel ..> UC_Login : <<include>>
 UC_Cancel ..> UC_CheckCancel : <<include>>
 UC_Cancel ..> UC_IssueVoucher : <<include>>
 UC_Review ..> UC_Login : <<include>>
+UC_ModerateReview ..> UC_Login : <<include>>
 @enduml

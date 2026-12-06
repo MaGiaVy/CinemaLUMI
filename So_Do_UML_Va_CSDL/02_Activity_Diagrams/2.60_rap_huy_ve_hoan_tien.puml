@@ -1,4 +1,4 @@
-@startuml 11_rap_huy_ve_hoan_tien
+@startuml
 title SƠ ĐỒ HOẠT ĐỘNG: RẠP HỦY VÉ & BỒI HOÀN 1 BƯỚC (CASH 100% / VOUCHER 100%)
 skinparam conditionStyle insideDiamond
 skinparam defaultTextAlignment center
@@ -6,54 +6,44 @@ skinparam shadowing false
 skinparam monochrome true
 skinparam wrapWidth 180
 
-|Nhân viên|
+|Nhân viên / Quản trị viên|
 |Hệ thống|
-|Khách hàng|
 
-|Khách hàng|
+|Nhân viên / Quản trị viên|
 start
-:Yêu cầu hủy vé sự cố / hỗ trợ tại quầy\nvà cung cấp mã vé;
-
-|Nhân viên|
-:Tra cứu mã vé trên hệ thống POS\n(GET /api/staff/tickets/search);
-:Chọn "Hủy vé & Bồi hoàn" và nhập lý do;
+:Tiếp nhận yêu cầu hủy vé sự cố từ khách tại quầy\nvà tra cứu mã vé (GET /api/staff/tickets/search);
+:Chọn "Hủy vé & Bồi hoàn" và nhập lý do hủy;
 
 |Hệ thống|
-:Kiểm tra trạng thái vé;
+:Kiểm tra trạng thái vé hiện tại;
 if (Vé Valid?) then (Có)
 else (Không)
   :Từ chối hủy vé và thông báo lý do\n(vé đã sử dụng hoặc đã hủy);
   stop
 endif
 
-|Nhân viên|
-:Chọn hình thức bồi hoàn 1 bước\n(POST /api/staff/tickets/[id]/cancel-with-voucher);
+|Nhân viên / Quản trị viên|
+:Chọn hình thức bồi hoàn 1 bước (BR-04)\n(POST /api/staff/tickets/[id]/cancel-with-voucher);
 if (Hình thức bồi hoàn?) then (Tiền mặt - CASH 100%)
   |Hệ thống|
   :Chuyển Ticket.status = 'Cancelled'\nvà Payment.status = 'Refunded';
-  :Giải phóng ghế về EMPTY\nvà hoàn tồn kho combo chưa nhận (isDelivered = false);
-  :Ghi nhận nhật ký kiểm toán (AuditLog)\nvà xuất biên lai cash_receipt;
+  :Giải phóng ghế về trạng thái EMPTY\n(giữ nguyên tồn kho combo nếu có);
+  :Trả về dữ liệu audit_log JSON xác nhận\nvà xuất biên lai hoàn tiền cash_receipt;
   :Gửi email xác nhận hoàn tiền mặt:\nsendTicketCancelledCashRefund();
 
-  |Nhân viên|
-  :Chi trả tiền mặt 100% tại quầy\nvà trao biên lai cash_receipt;
-
-  |Khách hàng|
-  :Nhận 100% tiền mặt và email xác nhận;
+  |Nhân viên / Quản trị viên|
+  :Chi trả tiền mặt 100% cho khách tại quầy\nvà trao biên lai cash_receipt;
   stop
 
 else (Voucher - VOUCHER 100%)
   |Hệ thống|
   :Chuyển Ticket.status = 'Cancelled';
-  :Giải phóng ghế về EMPTY\nvà hoàn tồn kho combo chưa nhận (isDelivered = false);
-  :Tạo mã Coupon bồi hoàn 100% giá trị vé\nvà ghi nhận AuditLog;
+  :Giải phóng ghế về trạng thái EMPTY\n(giữ nguyên tồn kho combo nếu có);
+  :Tạo mã Coupon bồi hoàn 100% giá trị vé\nvà trả về dữ liệu audit_log JSON xác nhận;
   :Gửi email cấp phát mã Voucher:\nsendVoucherIssued();
 
-  |Nhân viên|
-  :Thông báo mã Coupon 100% đã gửi cho khách;
-
-  |Khách hàng|
-  :Nhận mã Voucher 100% qua email;
+  |Nhân viên / Quản trị viên|
+  :Thông báo mã Voucher 100% đã gửi cho khách qua email;
   stop
 endif
 @enduml

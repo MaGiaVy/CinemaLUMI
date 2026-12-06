@@ -1,6 +1,7 @@
 @startuml
 title Sơ đồ Use Case - Báo Cáo Doanh Thu
 left to right direction
+skinparam dpi 180
 skinparam shadowing false
 skinparam packageStyle rectangle
 skinparam usecase {
@@ -13,14 +14,16 @@ actor "Admin" as Admin
 
 rectangle "Báo cáo doanh thu" {
   usecase "Xem báo cáo doanh thu" as UC_Revenue
-  usecase "Lọc theo thời gian / phim / suất chiếu" as UC_Filter
-  usecase "Tổng hợp doanh thu vé và combo" as UC_Aggregate
-  usecase "Xuất báo cáo CSV" as UC_ExportCSV
+  usecase "Lọc theo thời gian / phim / phòng chiếu" as UC_Filter
+  usecase "Lọc theo kênh bán vé\n(Online / POS)" as UC_FilterChannel
+  usecase "Tổng hợp doanh thu vé thực thu,\ntiền hoàn (BR-04) & tỷ lệ lấp đầy" as UC_Aggregate
+  usecase "Xuất báo cáo CSV/Excel" as UC_ExportCSV
 }
 
 Admin --> UC_Revenue
 
 UC_Revenue ..> UC_Aggregate : <<include>>
-UC_Filter ..> UC_Revenue : <<extend>>
-UC_ExportCSV ..> UC_Revenue : <<extend>>
+UC_Revenue <.. UC_Filter : <<extend>>
+UC_Revenue <.. UC_FilterChannel : <<extend>>
+UC_Revenue <.. UC_ExportCSV : <<extend>>
 @enduml

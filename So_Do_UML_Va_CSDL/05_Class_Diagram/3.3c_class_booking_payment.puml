@@ -7,12 +7,28 @@ skinparam roundcorner 4
 skinparam linetype ortho
 skinparam defaultFontName "Segoe UI", Arial, sans-serif
 skinparam defaultFontSize 12
+skinparam ArrowThickness 1.6
+skinparam nodesep 50
+skinparam ranksep 55
 
 skinparam class {
     BackgroundColor #FFFFFF
     ArrowColor #1E293B
     BorderColor #1E293B
     HeaderBackgroundColor #F1F5F9
+}
+
+skinparam package {
+    BackgroundColor #FAFAFA
+    BorderColor #94A3B8
+    FontColor #334155
+}
+
+abstract class User {
+    - id: Int
+    - email: String
+    - name: String
+    - role: Role
 }
 
 class Ticket {
@@ -93,20 +109,51 @@ class ComboReservation {
     + release(): Void
 }
 
-class ThirdPartyAccount {
-    - id: Int
-    - provider: String
-    - accountNumber: String
-    - accountName: String
-    - balance: Decimal
-    - updatedAt: DateTime
+enum TicketStatus {
+    Valid
+    Used
+    Cancelled
 }
 
-Ticket "0..*" o-- "1" Payment : thanh toán qua
+enum PaymentStatus {
+    Pending
+    Success
+    Failed
+    Refunded
+}
+
+enum PaymentMethod {
+    ZaloPay
+    Cash
+    VNPay
+    Momo
+    BankCard
+}
+
+enum DiscountType {
+    Percentage
+    FixedAmount
+}
+
+enum ComboStatus {
+    ACTIVE
+    INACTIVE
+}
+
+User "1" -- "0..*" Payment : thực hiện thanh toán
+User "1" -- "0..*" Ticket : sở hữu
+User "0..1" -- "0..*" Coupon : cấp bồi hoàn
+User "0..1" -- "0..*" ComboReservation : giữ kho tạm
+Payment "1" o-- "0..*" Ticket : thanh toán cho
 Payment "1" *-- "0..*" OrderCombo : bao gồm
-Payment "0..*" o-- "0..1" Coupon : áp dụng
-OrderCombo "0..*" o-- "1" Combo : đặt món
+Payment "0..*" --> "0..1" Coupon : áp dụng (qua couponCode)
+Combo "1" -- "0..*" OrderCombo : được đặt trong
 Combo "1" *-- "0..*" ComboReservation : giữ chỗ
-Payment ..> ThirdPartyAccount : đối soát ví
+
+Ticket ..> TicketStatus
+Payment ..> PaymentStatus
+Payment ..> PaymentMethod
+Coupon ..> DiscountType
+Combo ..> ComboStatus
 
 @enduml

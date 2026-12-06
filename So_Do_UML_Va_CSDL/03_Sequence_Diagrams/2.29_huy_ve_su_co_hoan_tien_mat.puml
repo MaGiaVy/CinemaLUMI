@@ -34,44 +34,48 @@ NV -> UI : Chọn hình thức bồi hoàn (CASH hoặc VOUCHER), nhập lý do 
 UI -> API : POST /api/staff/tickets/[id]/cancel-with-voucher\n{ reason, refundMethod: 'CASH' | 'VOUCHER' }
 activate API
 
-API -> DB : prisma.ticket.findUnique({ where: { id }, include: { payment: { include: { orderCombos: true } } } })
+API -> DB : prisma.ticket.findUnique({\n  where: { id },\n  include: { user: true, seat: true, screening: { include: { movie: true } }, payment: true }\n})
 activate DB
-DB --> API : Trả về thông tin vé, thanh toán và combo đi kèm
+DB --> API : Trả về thông tin vé, ghế, suất chiếu và thanh toán
 deactivate DB
 
-API -> API : Kiểm tra trạng thái vé (bắt buộc status == 'Valid')
+API -> API : Kiểm tra trạng thái vé (chặn nếu đã Cancelled)
 
-alt Vé đã sử dụng ('Used') hoặc đã hủy trước đó
-    API --> UI : 400 Bad Request\n{ message: "Vé đã sử dụng hoặc đã hủy, không thể xử lý!" }
+alt Vé đã hủy trước đó ('Cancelled')
+    API --> UI : 400 Bad Request\n{ code: 'TICKET_ALREADY_CANCELLED', message: "Vé đã bị hủy trước đó!" }
     UI --> NV : Hiển thị Toast thông báo lỗi từ chối hủy
-else Vé hợp lệ ('Valid')
+else Vé hợp lệ để xử lý hủy sự cố
     alt Hình thức bồi hoàn là tiền mặt (refundMethod == 'CASH')
-        API -> DB : Prisma Transaction (prisma.$transaction):\n1. Ticket.status = 'Cancelled'\n2. Payment.status = 'Refunded'\n3. Giải phóng ghế về Seat.status = 'EMPTY', reservedBy = null, reservedUntil = null\n4. Hoàn lại Combo.stock cho các OrderCombo chưa nhận (isDelivered == false)\n5. Lưu AuditLog xác nhận chi trả hoàn tiền mặt 100%
+        API -> DB : Prisma Transaction (prisma.$transaction):\n1. Ticket.status = 'Cancelled', cancellationReason = reason\n2. Giải phóng ghế về Seat.status = 'EMPTY', reservedUntil = null\n3. Cập nhật Payment.status = 'Refunded' (nếu toàn bộ vé trong đơn đã hủy)
         activate DB
         DB --> API : Xác nhận hoàn tất Transaction
         deactivate DB
+
+        API -> API : Tạo đối tượng JSON audit_log & ghi console.log\n(STAFF_FORCE_CANCEL_TICKET_UC15)
 
         API -> MAIL : Gửi email xác nhận hủy vé & hoàn tiền mặt:\nsendTicketCancelledCashRefund()
         activate MAIL
         MAIL --> KH : Gửi email biên lai hoàn tiền mặt tới khách hàng
         deactivate MAIL
 
-        API --> UI : 200 OK { cash_receipt, message: "Đã hủy vé và hoàn tiền mặt 100%" }
+        API --> UI : 200 OK { cash_receipt, audit_log, message: "Đã hủy vé và hoàn tiền mặt 100%" }
         UI --> NV : Hiển thị biên lai hoàn tiền mặt (cash_receipt)
         NV -> KH : Chi trả tiền mặt 100% tại quầy & trao biên lai
 
     else Hình thức bồi hoàn là Voucher (refundMethod == 'VOUCHER')
-        API -> DB : Prisma Transaction (prisma.$transaction):\n1. Ticket.status = 'Cancelled'\n2. Giải phóng ghế về Seat.status = 'EMPTY', reservedBy = null, reservedUntil = null\n3. Hoàn lại Combo.stock cho các OrderCombo chưa nhận (isDelivered == false)\n4. Tạo mã Coupon bồi hoàn 100% giá trị vé\n5. Lưu AuditLog cấp phát Coupon bồi hoàn
+        API -> DB : Prisma Transaction (prisma.$transaction):\n1. Ticket.status = 'Cancelled', cancellationReason = reason\n2. Giải phóng ghế về Seat.status = 'EMPTY', reservedUntil = null\n3. Cập nhật Payment.status = 'Refunded' (nếu toàn bộ vé trong đơn đã hủy)\n4. Tạo mã Coupon bồi hoàn 100% (COMP100_{ticketId}_{random}, hạn 30 ngày)
         activate DB
         DB --> API : Xác nhận hoàn tất Transaction & trả về mã Coupon mới
         deactivate DB
+
+        API -> API : Tạo đối tượng JSON audit_log & ghi console.log\n(STAFF_FORCE_CANCEL_TICKET_UC15)
 
         API -> MAIL : Gửi email cấp phát mã Voucher 100%:\nsendVoucherIssued()
         activate MAIL
         MAIL --> KH : Gửi email chứa mã Coupon giảm giá 100% tới khách hàng
         deactivate MAIL
 
-        API --> UI : 200 OK { coupon, message: "Đã hủy vé và cấp Voucher 100%" }
+        API --> UI : 200 OK { compensation_voucher, audit_log, message: "Đã hủy vé và cấp Voucher 100%" }
         UI --> NV : Hiển thị mã Coupon bồi hoàn vừa phát hành
         NV -> KH : Thông báo mã Voucher 100% đã gửi qua email cho khách
     end

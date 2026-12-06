@@ -24,7 +24,7 @@ UI -> C: POST /api/coupons/validate\n{ code, movieId, ticketTotal }
 activate C
 C -> DB: prisma.coupon.findUnique({ where: { code: code.trim().toUpperCase() } })
 activate DB
-DB --> C: Trả về bản ghi Coupon (expiryDate, maxUsage, usedCount, userId, movieId, discountPercent/discountAmount)
+DB --> C: Trả về bản ghi Coupon (expiryDate, maxUsage, usedCount, userId, applicableMovieId, discountType, discountValue)
 deactivate DB
 
 C -> C: Kiểm tra 5 điều kiện Guard (FR-VOU-02):\n1. Mã code có tồn tại trong bảng Coupon\n2. Hạn sử dụng: expiryDate >= NOW()\n3. Lượt sử dụng: usedCount < maxUsage\n4. Quyền sở hữu: Nếu có userId (voucher đền bù cá nhân COMP50_), phải khớp session.user.id\n5. Phạm vi phim: Nếu có movieId, phải khớp movieId của suất chiếu đang đặt

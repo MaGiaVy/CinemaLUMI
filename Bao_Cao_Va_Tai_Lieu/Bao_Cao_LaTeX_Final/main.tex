@@ -1,0 +1,162 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% =========================================================================
+% GÓI THƯ VIỆN CHUẨN XELATEX + TIẾNG VIỆT (CHẠY MƯỢT 100% TRÊN OVERLEAF)
+% =========================================================================
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes} % Tương đương 100% Times New Roman, có sẵn trên Overleaf
+\setsansfont{TeX Gyre Heros}
+\setmonofont[Scale=0.85]{DejaVu Sans Mono}
+
+\usepackage{anyfontsize}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+
+\usepackage[top=2.0cm,bottom=2.5cm,left=3.0cm,right=2.0cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{chngcntr}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{amssymb}
+
+\definecolor{headerblue}{RGB}{224,235,248}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black,
+    pdftitle={Báo cáo đồ án OOAD - LumiCinema - Nhóm 10},
+    pdfauthor={Nhóm 10 - Đại học Sài Gòn}
+}
+
+% Cỡ chữ 13pt và giãn dòng 1.5 lines chuẩn theo YeuCauDoAn-OOAD.pdf
+\onehalfspacing
+\setlength{\parindent}{0.7cm}
+\setlength{\parskip}{4pt}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+% Đánh số Hình / Bảng theo Chương (Hình 2.1, Bảng 3.1...)
+\counterwithin{figure}{chapter}
+\counterwithin{table}{chapter}
+\captionsetup{font={normalsize,it},labelfont={bf,it}}
+
+% Header & Footer (số trang căn giữa, bỏ qua trang bìa)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\fontsize{13pt}{15pt}\selectfont\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[C]{\fontsize{13pt}{15pt}\selectfont\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+
+% Định dạng tiêu đề Chương
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries\centering}
+  {CHƯƠNG \thechapter}{6pt}{\Large}
+\titlespacing*{\chapter}{0pt}{-15pt}{18pt}
+
+\AtBeginDocument{%
+  \fontsize{13pt}{19.5pt}\selectfont
+  \renewcommand{\contentsname}{MỤC LỤC}
+  \renewcommand{\listfigurename}{DANH SÁCH HÌNH}
+  \renewcommand{\listtablename}{DANH SÁCH BẢNG}
+  \renewcommand{\figurename}{Hình}
+  \renewcommand{\tablename}{Bảng}
+}
+
+\begin{document}
+
+% =========================================================================
+% TRANG BÌA (ĐẠI HỌC SÀI GÒN - NHÓM 10)
+% =========================================================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=2pt] ([xshift=1.5cm,yshift=-1.5cm]current page.north west) rectangle ([xshift=-1.5cm,yshift=1.5cm]current page.south east);
+  \draw[line width=0.6pt] ([xshift=1.7cm,yshift=-1.7cm]current page.north west) rectangle ([xshift=-1.7cm,yshift=1.7cm]current page.south east);
+\end{tikzpicture}
+
+\centering
+\vspace*{0.6cm}
+{\large\bfseries TRƯỜNG ĐẠI HỌC SÀI GÒN \par}
+{\large\bfseries KHOA CÔNG NGHỆ THÔNG TIN \par}
+\vspace{1.4cm}
+
+{\Large\bfseries BÁO CÁO ĐỒ ÁN MÔN HỌC \par}
+\vspace{0.3cm}
+{\large\bfseries PHÂN TÍCH VÀ THIẾT KẾ HƯỚNG ĐỐI TƯỢNG \par}
+\vspace{1.5cm}
+
+\rule{\linewidth}{0.8pt}\\[0.4cm]
+{\LARGE\bfseries PHÂN TÍCH, THIẾT KẾ VÀ XÂY DỰNG HỆ THỐNG\\QUẢN LÝ BÁN VÉ XEM PHIM LUMICINEMA \par}
+\vspace{0.25cm}
+\rule{\linewidth}{0.8pt}
+
+\vspace{1.8cm}
+\begin{flushleft}
+\hspace{1.2cm}\textbf{Giảng viên hướng dẫn:} Phan Nguyệt Minh \\[0.35cm]
+\hspace{1.2cm}\textbf{Nhóm thực hiện:} Nhóm 10 \\[0.45cm]
+\end{flushleft}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{|p{1.2cm}|p{6.5cm}|p{4.0cm}|}
+\hline
+\rowcolor{headerblue} \centering\textbf{STT} & \textbf{Họ và tên sinh viên} & \textbf{MSSV} \\ \hline
+\centering 1 & Mã Gia Vỹ & 3124410414 \\ \hline
+\centering 2 & Nguyễn Khánh Hưng & 3124410129 \\ \hline
+\centering 3 & Nguyễn Hữu Thắng & 3124560084 \\ \hline
+\centering 4 & Hoàng Gia Bảo & 3124410013 \\ \hline
+\centering 5 & Lê Quốc Việt & 3124410405 \\ \hline
+\end{tabular}
+\end{center}
+
+\vfill
+{\large\bfseries TP. Hồ Chí Minh, năm 2026 \par}
+\vspace*{0.6cm}
+\end{titlepage}
+
+% =========================================================================
+% NHẬN XÉT CỦA GIẢNG VIÊN & LỜI CẢM ƠN
+% =========================================================================
+\pagenumbering{arabic}
+\setcounter{page}{2}
+\input{chapters/00_frontmatter}
+\clearpage
+
+% =========================================================================
+% MỤC LỤC, DANH SÁCH HÌNH, DANH SÁCH BẢNG
+% =========================================================================
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+% =========================================================================
+% NỘI DUNG 5 CHƯƠNG CHÍNH
+% =========================================================================
+\input{chapters/01_chuong1_gioi_thieu}
+\input{chapters/02_chuong2_phan_tich}
+\input{chapters/03_chuong3_thiet_ke}
+\input{chapters/04_chuong4_cai_dat_thu_nghiem}
+\input{chapters/05_chuong5_ket_luan}
+
+\end{document}
